@@ -1,56 +1,6 @@
 import { soundControl } from './audio.js';
 import { clamp, mod } from './world.js';
-export const species = [
-  [
-    'Whale shark',
-    'Rhincodon typus',
-    'Warm oceans worldwide',
-    'Plankton and small fish',
-    'Those pale spots form a unique pattern on each whale shark. Researchers can identify individuals by comparing the markings behind the gills.',
-  ],
-  [
-    'Blacktip reef shark',
-    'Carcharhinus melanopterus',
-    'Indo-Pacific reefs',
-    'Fish and crustaceans',
-    'Look for the dark cap on the tall dorsal fin. Young blacktip reef sharks often spend their first months in very shallow water close to shore.',
-  ],
-  [
-    'Reef manta ray',
-    'Mobula alfredi',
-    'Tropical Indo-Pacific',
-    'Zooplankton',
-    'The two fins beside the mouth unfurl during feeding. They guide water and tiny drifting animals into the manta’s mouth.',
-  ],
-  [
-    'Yellow tang',
-    'Zebrasoma flavescens',
-    'Pacific coral reefs',
-    'Algae',
-    'A narrow snout helps this fish graze in crevices between corals. Its bright yellow color fades at night.',
-  ],
-  [
-    'Moorish idol',
-    'Zanclus cornutus',
-    'Indo-Pacific and eastern Pacific',
-    'Sponges and other reef life',
-    'The long white streamer trailing over its back is part of the dorsal fin. Its slender snout reaches into cracks to pick food off the reef.',
-  ],
-  [
-    'Lyretail anthias',
-    'Pseudanthias squamipinnis',
-    'Indo-Pacific reefs',
-    'Zooplankton',
-    'These orange fish gather above the reef where the current brings them food. A group’s largest female can become male when the dominant male disappears.',
-  ],
-  [
-    'Blue tang',
-    'Paracanthurus hepatus',
-    'Indo-Pacific coral reefs',
-    'Algae and plankton',
-    'A bright yellow tail and dark markings help you spot this fish in a school. At night, blue tangs shelter in narrow gaps in the reef.',
-  ],
-];
+import { languages, scientificNames, setLanguage, t } from './languages.js';
 const $ = (s) => document.querySelector(s);
 export function controls(canvas, moveTo, pick, toggleSeat) {
   const dialog = $('#panel'),
@@ -62,8 +12,7 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
     tip = $('#label'),
     cover = $('#veil');
   const keys = new Set(),
-    minimum = new Map(),
-    zoneNames = ['Coral Reef', 'Ray Lagoon', 'Kelp Forest', 'Ocean Lounge'];
+    minimum = new Map();
   let joystick = null,
     lastZone = 0,
     idle,
@@ -75,7 +24,25 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
     travelTimer,
     hoverAt = 0;
   const state = { forward: 0, right: 0, angle: 0, up: 0, boost: false, paused: false, open: false };
-  const activeSound = soundControl($('#audio'));
+  function label(button, text, title = text) {
+    button.setAttribute('aria-label', text);
+    button.title = title;
+  }
+  const audio = $('#audio');
+  function soundLabel() {
+    label(audio, audio.getAttribute('aria-pressed') === 'true' ? t.mute : t.sound);
+  }
+  const activeSound = soundControl(audio, soundLabel);
+  function zoneLabels() {
+    if (zone < 0) return;
+    const lounge = zone === 3;
+    shortcut.querySelector('span').textContent = lounge ? t.tunnel : t.lounge;
+    label(shortcut, lounge ? t.leave : t.enter);
+    label($('#prev'), t.previous, t.zones[(zone + 3) % 4]);
+    label($('#next'), t.next, t.zones[(zone + 1) % 4]);
+    $('#number').textContent = t.zone + ' 0' + (zone + 1);
+    $('#place').textContent = t.zones[zone];
+  }
   function updateZone(s) {
     const next = s === null ? 3 : Math.floor(mod(s + 24) / 48);
     if (next === zone) return;
@@ -83,18 +50,10 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
     const lounge = zone === 3;
     if (!lounge) lastZone = zone;
     document.body.classList.toggle('in-lounge', lounge);
-    shortcut.querySelector('span').textContent = lounge ? 'Tunnel' : 'Lounge';
     shortcut.querySelector('use').setAttribute('href', lounge ? '#arch' : '#sofa');
-    shortcut.setAttribute(
-      'aria-label',
-      (shortcut.title = lounge ? 'Return to the tunnel' : 'Enter Ocean Lounge'),
-    );
     sit.hidden = !lounge;
     setSeated(false);
-    $('#prev').title = zoneNames[(zone + 3) % 4];
-    $('#next').title = zoneNames[(zone + 1) % 4];
-    $('#number').textContent = 'Zone 0' + (zone + 1);
-    $('#place').textContent = zoneNames[zone];
+    zoneLabels();
   }
   const keyList = [
     'KeyW',
@@ -173,11 +132,15 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
         }
       }, 4500);
   }
+  function seatLabel() {
+    const text = state.seated ? t.stand : t.sit;
+    sit.querySelector('span').textContent = text;
+    label(sit, text, text + ' (F)');
+  }
   function setSeated(value) {
     state.seated = value;
-    sit.querySelector('span').textContent = value ? 'Stand up' : 'Sit down';
+    seatLabel();
     sit.querySelector('use').setAttribute('href', value ? '#arise' : '#sofa');
-    sit.setAttribute('aria-label', value ? 'Stand up' : 'Sit down');
     document.body.classList.toggle('seated', value);
     wake();
   }
@@ -208,13 +171,29 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
       full.hidden = true;
     }
   };
-  document.addEventListener('fullscreenchange', () => {
+  function fullLabel() {
     full.querySelector('use').setAttribute('href', document.fullscreenElement ? '#min' : '#max');
-    full.setAttribute(
-      'aria-label',
-      (full.title = document.fullscreenElement ? 'Exit full screen' : 'Full screen'),
-    );
-  });
+    label(full, document.fullscreenElement ? t.exit : t.full);
+  }
+  document.addEventListener('fullscreenchange', fullLabel);
+  function translate() {
+    canvas.setAttribute('aria-label', t.canvas);
+    $('nav').setAttribute('aria-label', t.controls);
+    label($('#language'), t.language, t.language + ' · ' + t.name);
+    label($('#help'), t.help, t.help + ' (H)');
+    label($('#center'), t.face, t.face + ' (R)');
+    label($('#guide'), t.guide, t.guide + ' (G)');
+    label(back, t.all);
+    label($('.close'), t.close);
+    $('#guide span').textContent = t.guide;
+    $('#move').textContent = t.move;
+    $('#drag').textContent = t.drag;
+    soundLabel();
+    fullLabel();
+    seatLabel();
+    zoneLabels();
+  }
+  translate();
   const thumb = (i) => window.pelagiaFiles?.[i + '.webp'] || i + '.webp';
   const icon = (name) => '<svg><use href="#' + name + '"/></svg>';
   function panel(name, body, detail = false) {
@@ -239,58 +218,75 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
       dialog.close();
   });
   $('.close').onclick = () => dialog.close();
-  function detail(i) {
-    let [name, latin, range, food, fact] = species[i];
+  $('#language').onclick = () => {
+    const current = document.documentElement.lang;
     panel(
-      'Field guide',
-      '<div class="detail"><img src="' +
-        thumb(i) +
-        '" alt=""><h3>' +
-        name +
-        '</h3><em>' +
-        latin +
-        '</em><p>' +
-        fact +
-        '</p><dl><div><dt>Range</dt><dd>' +
-        range +
-        '</dd></div><div><dt>Diet</dt><dd>' +
-        food +
-        '</dd></div></dl></div><button class="primary">Back to the aquarium</button>',
+      t.language,
+      '<div class="languages">' +
+        Array.from(
+          languages,
+          ([code, entry]) =>
+            `<button type="button" class="choice" lang="${code}" aria-pressed="${code === current}">${entry.name}${code === current ? icon('check') : ''}</button>`,
+        ).join('') +
+        '</div>',
+    );
+    content.querySelectorAll('.choice').forEach((button) => {
+      button.onclick = () => {
+        // Only refresh the text. Travelling to the same zone would reset the camera and seat.
+        setLanguage(button.lang);
+        translate();
+        dialog.close();
+      };
+    });
+    content.querySelector('[aria-pressed="true"]').focus();
+  };
+  function detail(i) {
+    const { name, range, diet, fact } = t.fish[i];
+    panel(
+      t.guide,
+      `<div class="detail">
+      <img src="${thumb(i)}" alt="">
+      <h3>${name}</h3><em lang="la">${scientificNames[i]}</em>
+      <p>${fact}</p>
+      <dl>
+        <div><dt>${t.range}</dt><dd>${range}</dd></div>
+        <div><dt>${t.diet}</dt><dd>${diet}</dd></div>
+      </dl>
+    </div><button class="primary">${t.back}</button>`,
       true,
     );
     $('.primary').onclick = () => dialog.close();
   }
   function guide() {
     panel(
-      'Field guide',
-      species
+      t.guide,
+      t.fish
         .map(
-          ([name], i) =>
-            '<button class="row"><img src="' + thumb(i) + '" alt="">' + name + icon('right') + '</button>',
+          ({ name }, i) =>
+            `<button class="row"><img src="${thumb(i)}" alt=""><span>${name}</span>${icon('right')}</button>`,
         )
         .join(''),
     );
     content.querySelectorAll('.row').forEach((el, i) => (el.onclick = () => detail(i)));
   }
   function help() {
+    const h = t.instructions;
     panel(
-      'How to explore',
+      t.help,
       `<div class="how">
-     <p>The tunnel loops through three zones. Choose the sofa icon to visit Ocean Lounge, or use the arrows beside the zone name to visit any of the four zones.</p>
-     <div class="desk"><b>Walk</b><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;or arrow keys</span></div>
-     <div class="desk"><b>Look around</b>Drag the view</div>
-     <div class="desk"><b>Turn left or right</b><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span></div>
-     <div class="desk"><b>Face forward</b><kbd>R</kbd></div>
-     <div class="desk"><b>Walk faster</b><span>Hold <kbd>Shift</kbd></span></div>
-     <div class="desk"><b>Pause or resume fish</b><kbd>Space</kbd></div>
-     <div class="touch"><b>Walk</b><br>Start a drag in the lower-left corner. Hold your thumb in the direction you want to walk. Drag farther to walk faster.</div>
-     <div class="touch"><b>Look around</b><br>Swipe anywhere else. Tap the target button to face forward.</div>
-     <div class="plain"><b>Ocean Lounge</b><br>You enter facing the tank with the sofa behind you. Choose Sit down or press F. While seated, drag or use the arrow keys to look up and follow fish across a 120° view. The controls fade while you watch. Tap or move the pointer to bring them back. Choose Stand up or press F again to walk.</div>
-     <div class="plain">Select a fish to learn about it, or open the field guide to browse all seven species.</div>
-     </div><button class="primary">Return to the entrance</button>` +
-        (window.pelagiaFiles
-          ? ''
-          : '<a href="Pelagia.html" download="Pelagia.html">Save an offline copy</a>'),
+      <p>${h.intro}</p>
+      <div class="desk"><b>${h.walk}</b><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${h.arrows}</span></div>
+      <div class="desk"><b>${h.look}</b><span>${h.pan}</span></div>
+      <div class="desk"><b>${h.turn}</b><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span></div>
+      <div class="desk"><b>${t.face}</b><kbd>R</kbd></div>
+      <div class="desk"><b>${h.faster}</b><span>${h.hold.replace('{key}', '<kbd>Shift</kbd>')}</span></div>
+      <div class="desk"><b>${h.pause}</b><kbd>${h.space}</kbd></div>
+      <div class="touch"><b>${h.walk}</b><br>${h.touchWalk}</div>
+      <div class="touch"><b>${h.look}</b><br>${h.touchLook}</div>
+      <div class="plain"><b>${t.zones[3]}</b><br>${h.lounge}</div>
+      <div class="plain">${h.fish}</div>
+    </div><button class="primary">${t.entrance}</button>` +
+        (window.pelagiaFiles ? '' : `<a href="Pelagia.html" download="Pelagia.html">${t.download}</a>`),
     );
     $('.primary').onclick = () => visit(0);
   }
@@ -407,7 +403,7 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
     tip.hidden = i < 0;
     canvas.style.cursor = i < 0 ? 'grab' : 'pointer';
     if (i === 'sofa' || i >= 0) {
-      tip.textContent = i === 'sofa' ? 'Sit down' : species[i][0];
+      tip.textContent = i === 'sofa' ? t.sit : t.fish[i].name;
       tip.style.left = clamp(x + 13, 8, innerWidth - tip.offsetWidth - 9) + 'px';
       tip.style.top = clamp(y + 20, 9, innerHeight - tip.offsetHeight - 10) + 'px';
     }

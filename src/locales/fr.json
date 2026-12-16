@@ -1,0 +1,95 @@
+{
+  "name": "Français",
+  "title": "Pelagia • Balade à l’aquarium",
+  "loading": "Entrée dans l’aquarium",
+  "error": "L’aquarium nécessite WebGL 2. Activez l’accélération matérielle de votre navigateur, puis rechargez la page.",
+  "canvas": "Aquarium. Utilisez WASD ou les flèches pour marcher. Faites glisser la vue pour regarder autour de vous. Appuyez sur H pour afficher l’aide.",
+  "controls": "Commandes de l’aquarium",
+  "language": "Langue",
+  "zone": "Zone",
+  "zones": ["Récif corallien", "Lagon des raies", "Forêt de laminaires", "Salon océanique"],
+  "previous": "Zone précédente",
+  "next": "Zone suivante",
+  "lounge": "Salon",
+  "tunnel": "Tunnel",
+  "enter": "Accéder au salon océanique",
+  "leave": "Retourner au tunnel",
+  "sit": "S’asseoir",
+  "stand": "Se lever",
+  "sound": "Activer le son",
+  "mute": "Couper le son",
+  "full": "Plein écran",
+  "exit": "Quitter le plein écran",
+  "help": "Comment explorer",
+  "guide": "Guide des poissons",
+  "all": "Toutes les espèces",
+  "close": "Fermer",
+  "face": "Regarder devant soi",
+  "move": "Se déplacer",
+  "drag": "Glisser pour regarder",
+  "range": "Répartition",
+  "diet": "Alimentation",
+  "back": "Retour à l’aquarium",
+  "entrance": "Retour à l’entrée",
+  "download": "Enregistrer une copie hors ligne",
+  "instructions": {
+    "intro": "Le tunnel forme une boucle qui traverse trois zones. Sélectionnez le canapé pour rejoindre le salon océanique ou utilisez les flèches à côté du nom de la zone pour parcourir les quatre espaces.",
+    "walk": "Marcher",
+    "arrows": "ou flèches",
+    "look": "Regarder autour de soi",
+    "pan": "Faire glisser la vue",
+    "turn": "Tourner à gauche ou à droite",
+    "faster": "Marcher plus vite",
+    "hold": "Maintenir {key}",
+    "pause": "Suspendre ou reprendre le mouvement des poissons",
+    "space": "Espace",
+    "touchWalk": "Faites glisser le pouce depuis le coin inférieur gauche et maintenez-le dans la direction souhaitée. Plus vous l’éloignez du point de départ, plus vous avancez vite.",
+    "touchLook": "Faites glisser le doigt ailleurs sur l’écran. Touchez la cible pour regarder à nouveau devant vous.",
+    "lounge": "En entrant, vous faites face au bassin, le canapé derrière vous. Sélectionnez « S’asseoir » ou appuyez sur F. Depuis le canapé, faites glisser la vue ou utilisez les flèches pour lever les yeux et suivre les poissons sur un angle de 120°. Les commandes s’effacent au bout de quelques secondes. Touchez l’écran ou bougez le pointeur pour les faire réapparaître. Sélectionnez « Se lever » ou appuyez de nouveau sur F pour marcher.",
+    "fish": "Sélectionnez un poisson pour en savoir plus ou ouvrez le guide pour découvrir les sept espèces."
+  },
+  "fish": [
+    {
+      "name": "Requin-baleine",
+      "range": "Mers chaudes du monde entier",
+      "diet": "Plancton et petits poissons",
+      "fact": "Les taches claires dessinent un motif unique sur chaque requin-baleine. Les scientifiques comparent les marques derrière les branchies pour reconnaître chaque individu."
+    },
+    {
+      "name": "Requin à pointes noires",
+      "range": "Récifs de l’Indo-Pacifique",
+      "diet": "Poissons et crustacés",
+      "fact": "Repérez la pointe noire de sa grande nageoire dorsale. Les jeunes passent souvent leurs premiers mois dans des eaux très peu profondes, près du rivage."
+    },
+    {
+      "name": "Raie manta de récif",
+      "range": "Indo-Pacifique tropical",
+      "diet": "Zooplancton",
+      "fact": "Pour se nourrir, la raie déploie les deux nageoires situées de chaque côté de sa bouche. Elles y dirigent l’eau et les minuscules animaux qui y flottent."
+    },
+    {
+      "name": "Chirurgien jaune",
+      "range": "Récifs coralliens du Pacifique",
+      "diet": "Algues",
+      "fact": "Son museau étroit lui permet de brouter les algues qui poussent dans les interstices des coraux. La nuit, son jaune vif pâlit."
+    },
+    {
+      "name": "Zancle cornu",
+      "range": "Indo-Pacifique et Pacifique oriental",
+      "diet": "Éponges et autres organismes du récif",
+      "fact": "Le long ruban blanc qui flotte au-dessus de son dos fait partie de sa nageoire dorsale. Son museau fin se glisse dans les fissures du récif pour y prélever de la nourriture."
+    },
+    {
+      "name": "Barbier à queue de lyre",
+      "range": "Récifs de l’Indo-Pacifique",
+      "diet": "Zooplancton",
+      "fact": "Ces poissons orange se rassemblent au-dessus du récif, là où le courant leur apporte de la nourriture. Si le mâle dominant disparaît, la plus grande femelle du groupe peut devenir mâle."
+    },
+    {
+      "name": "Chirurgien bleu",
+      "range": "Récifs coralliens de l’Indo-Pacifique",
+      "diet": "Algues et plancton",
+      "fact": "Sa queue jaune vif et ses marques sombres permettent de le repérer dans un banc. La nuit, il s’abrite dans les fentes étroites du récif."
+    }
+  ]
+}

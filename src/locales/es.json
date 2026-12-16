@@ -1,0 +1,95 @@
+{
+  "name": "Español",
+  "title": "Pelagia • Paseo por el acuario",
+  "loading": "Entrando al acuario",
+  "error": "El acuario necesita WebGL 2. Activa la aceleración por hardware en tu navegador y vuelve a cargar la página.",
+  "canvas": "Acuario. Camina con WASD o las flechas. Arrastra para mirar a tu alrededor. Pulsa H para ver la ayuda.",
+  "controls": "Controles del acuario",
+  "language": "Idioma",
+  "zone": "Zona",
+  "zones": ["Arrecife de coral", "Laguna de rayas", "Bosque de algas", "Salón oceánico"],
+  "previous": "Zona anterior",
+  "next": "Zona siguiente",
+  "lounge": "Salón",
+  "tunnel": "Túnel",
+  "enter": "Ir al salón oceánico",
+  "leave": "Volver al túnel",
+  "sit": "Sentarse",
+  "stand": "Levantarse",
+  "sound": "Activar sonido",
+  "mute": "Silenciar",
+  "full": "Pantalla completa",
+  "exit": "Salir de pantalla completa",
+  "help": "Cómo explorar",
+  "guide": "Guía de peces",
+  "all": "Todas las especies",
+  "close": "Cerrar",
+  "face": "Mirar al frente",
+  "move": "Moverse",
+  "drag": "Arrastra para mirar",
+  "range": "Distribución",
+  "diet": "Alimentación",
+  "back": "Volver al acuario",
+  "entrance": "Volver a la entrada",
+  "download": "Guardar una copia sin conexión",
+  "instructions": {
+    "intro": "El túnel recorre tres zonas en un circuito cerrado. Selecciona el sofá para ir al salón oceánico o usa las flechas junto al nombre de la zona para visitar cualquiera de las cuatro zonas.",
+    "walk": "Caminar",
+    "arrows": "o las flechas",
+    "look": "Mirar alrededor",
+    "pan": "Arrastra la vista",
+    "turn": "Girar a izquierda o derecha",
+    "faster": "Caminar más rápido",
+    "hold": "Mantén pulsada {key}",
+    "pause": "Pausar o reanudar el movimiento de los peces",
+    "space": "Espacio",
+    "touchWalk": "Desliza el pulgar desde la esquina inferior izquierda y mantenlo en la dirección en la que quieras caminar. Cuanto más lo deslices, más rápido irás.",
+    "touchLook": "Desliza el dedo por el resto de la pantalla. Toca la mira para volver a mirar al frente.",
+    "lounge": "Al entrar, la pecera está delante de ti y el sofá queda a tu espalda. Elige «Sentarse» o pulsa F. Desde el sofá, arrastra la vista o usa las flechas para mirar hacia arriba y seguir a los peces en un arco de 120°. Los controles se ocultan al cabo de unos segundos. Toca la pantalla o mueve el puntero para verlos otra vez. Elige «Levantarse» o vuelve a pulsar F para caminar.",
+    "fish": "Selecciona un pez para conocerlo mejor o abre la guía para descubrir las siete especies."
+  },
+  "fish": [
+    {
+      "name": "Tiburón ballena",
+      "range": "Aguas cálidas de todo el mundo",
+      "diet": "Plancton y peces pequeños",
+      "fact": "Las manchas claras forman un dibujo único en cada tiburón ballena. Los investigadores comparan las marcas detrás de las branquias para reconocer a cada individuo."
+    },
+    {
+      "name": "Tiburón de arrecife de puntas negras",
+      "range": "Arrecifes del Indopacífico",
+      "diet": "Peces y crustáceos",
+      "fact": "Fíjate en la punta negra de su alta aleta dorsal. Las crías suelen pasar sus primeros meses en aguas muy poco profundas cerca de la costa."
+    },
+    {
+      "name": "Mantarraya de arrecife",
+      "range": "Indopacífico tropical",
+      "diet": "Zooplancton",
+      "fact": "Al alimentarse, despliega las dos aletas que tiene a los lados de la boca. Con ellas dirige el agua y los diminutos animales que flotan en ella hacia la boca."
+    },
+    {
+      "name": "Pez cirujano amarillo",
+      "range": "Arrecifes de coral del Pacífico",
+      "diet": "Algas",
+      "fact": "Su hocico estrecho le permite comer las algas que crecen en las grietas entre los corales. Por la noche, su amarillo intenso se atenúa."
+    },
+    {
+      "name": "Ídolo moro",
+      "range": "Indopacífico y Pacífico oriental",
+      "diet": "Esponjas y otros organismos del arrecife",
+      "fact": "La larga cinta blanca que ondea sobre su lomo forma parte de la aleta dorsal. Introduce el hocico fino en las grietas del arrecife para recoger alimento."
+    },
+    {
+      "name": "Antias cola de lira",
+      "range": "Arrecifes del Indopacífico",
+      "diet": "Zooplancton",
+      "fact": "Estos peces anaranjados se reúnen sobre el arrecife, donde la corriente les trae alimento. Cuando desaparece el macho dominante, la hembra más grande del grupo puede convertirse en macho."
+    },
+    {
+      "name": "Pez cirujano azul",
+      "range": "Arrecifes de coral del Indopacífico",
+      "diet": "Algas y plancton",
+      "fact": "Su cola de color amarillo vivo y sus marcas oscuras ayudan a distinguirlo en el banco de peces. Por la noche se refugia en grietas estrechas del arrecife."
+    }
+  ]
+}

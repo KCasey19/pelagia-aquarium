@@ -1,5 +1,5 @@
 // Filtered, slowly shifting underwater ambience. No requests or audio files.
-export function soundControl(btn) {
+export function soundControl(btn, updateLabel) {
   let ctx,
     main,
     active = false;
@@ -44,7 +44,7 @@ export function soundControl(btn) {
     main.gain.setTargetAtTime(active ? 0.78 : 0, ctx.currentTime, 0.14);
     btn.setAttribute('aria-pressed', active);
     btn.querySelector('use').setAttribute('href', active ? '#sound' : '#mute');
-    btn.setAttribute('aria-label', (btn.title = active ? 'Mute sound' : 'Turn sound on'));
+    updateLabel();
   }
   btn.onclick = toggle;
   document.addEventListener('visibilitychange', () => {

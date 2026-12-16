@@ -1,4 +1,5 @@
 import * as esbuild from 'esbuild';
+import { createHash } from 'node:crypto';
 import { mkdir, cp, readFile, writeFile, readdir } from 'node:fs/promises';
 await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });
@@ -22,6 +23,14 @@ const mimes = {
 let inline = await read('index.html'),
   css = await read('style.css'),
   js = await read('app.js');
+// A new language menu needs matching styles and handlers even on a repeat visit.
+const version = createHash('sha256').update(css).update(js).digest('hex').slice(0, 12);
+await writeFile(
+  'dist/index.html',
+  inline
+    .replace('style.css"', 'style.css?v=' + version + '"')
+    .replace('app.js"', 'app.js?v=' + version + '"'),
+);
 let assets = {},
   credits = '';
 for (const name of await readdir('public')) {

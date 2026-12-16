@@ -16,6 +16,12 @@ The `main` branch contains the source. GitHub Pages serves the root of `gh-pages
 
 To publish an update, run `node tests/lounge.mjs` and `npm run build` from `main`. Copy the contents of `dist/` to the root of a checkout of `gh-pages`, keep the empty `.nojekyll` file, then commit and push the changes to that branch.
 
+## Languages
+
+Choose the globe in the upper right to switch between English, 繁體中文, 简体中文, 日本語, 한국어, Español and Français. The first visit follows your browser's preferred languages and defaults to English. Your selection stays on this device when local storage is available.
+
+The offline edition includes all translations. To update the controls, help or fish profiles, edit the dictionaries in `src/locales/` and run `node tests/languages.mjs` with Node.js 20.10 or later.
+
 ## Explore
 
 - Walk with WASD or the arrow keys. Hold Shift for a quicker pace. On a phone, drag from the lower-left area to walk. The control is invisible and starts wherever you place your thumb in that area.

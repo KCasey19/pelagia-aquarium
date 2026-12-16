@@ -16,6 +16,12 @@
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+      <symbol id="globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+        <path d="M2.5 12h19" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></symbol>
       <symbol id="mute" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5zM16 9l6 6m0-6-6 6" /></symbol>
       <symbol id="sound" viewBox="0 0 24 24">
         <path d="m11 4-6 5H2v6h3l6 5zM15 8a5.6 5.6 0 0 1 0 8m3-11a9.65 9.65 0 0 1 0 14" />
@@ -70,6 +76,9 @@
           <button id="audio" aria-label="Turn sound on" title="Turn sound on" aria-pressed="false">
             <svg><use href="#mute" /></svg>
           </button>
+          <button id="language" aria-label="Language" title="Language" aria-haspopup="dialog" aria-controls="panel">
+            <svg aria-hidden="true"><use href="#globe" /></svg>
+          </button>
           <button id="full" aria-label="Full screen" title="Full screen">
             <svg><use href="#max" /></svg>
           </button>
@@ -97,7 +106,7 @@
         </div>
         <div class="hints">
           <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
-          <span>Move</span><i></i><svg><use href="#mouse" /></svg><span>Drag to look</span>
+          <span id="move">Move</span><i></i><svg><use href="#mouse" /></svg><span id="drag">Drag to look</span>
         </div>
         <button id="guide" title="Field guide (G)" aria-label="Field guide">
           <svg><use href="#book" /></svg><span>Field guide</span>

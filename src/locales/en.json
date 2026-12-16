@@ -1,0 +1,95 @@
+{
+  "name": "English",
+  "title": "Pelagia • Aquarium Walk",
+  "loading": "Entering the aquarium",
+  "error": "The aquarium needs WebGL 2. Try a browser with hardware acceleration enabled, then reload this page.",
+  "canvas": "Aquarium. Use WASD or arrow keys to walk. Drag to look around. Press H for help.",
+  "controls": "Aquarium controls",
+  "language": "Language",
+  "zone": "Zone",
+  "zones": ["Coral Reef", "Ray Lagoon", "Kelp Forest", "Ocean Lounge"],
+  "previous": "Previous zone",
+  "next": "Next zone",
+  "lounge": "Lounge",
+  "tunnel": "Tunnel",
+  "enter": "Enter Ocean Lounge",
+  "leave": "Return to the tunnel",
+  "sit": "Sit down",
+  "stand": "Stand up",
+  "sound": "Turn sound on",
+  "mute": "Mute sound",
+  "full": "Full screen",
+  "exit": "Exit full screen",
+  "help": "How to explore",
+  "guide": "Field guide",
+  "all": "All species",
+  "close": "Close",
+  "face": "Face forward",
+  "move": "Move",
+  "drag": "Drag to look",
+  "range": "Range",
+  "diet": "Diet",
+  "back": "Back to the aquarium",
+  "entrance": "Return to the entrance",
+  "download": "Save an offline copy",
+  "instructions": {
+    "intro": "The tunnel loops through three zones. Choose the sofa icon to visit Ocean Lounge, or use the arrows beside the zone name to visit any of the four zones.",
+    "walk": "Walk",
+    "arrows": "or arrow keys",
+    "look": "Look around",
+    "pan": "Drag the view",
+    "turn": "Turn left or right",
+    "faster": "Walk faster",
+    "hold": "Hold {key}",
+    "pause": "Pause or resume fish",
+    "space": "Space",
+    "touchWalk": "Start a drag in the lower-left corner. Hold your thumb in the direction you want to walk. Drag farther to walk faster.",
+    "touchLook": "Swipe anywhere else. Tap the target button to face forward.",
+    "lounge": "You enter facing the tank with the sofa behind you. Choose Sit down or press F. While seated, drag or use the arrow keys to look up and follow fish across a 120° view. The controls fade while you watch. Tap or move the pointer to bring them back. Choose Stand up or press F again to walk.",
+    "fish": "Select a fish to learn about it, or open the field guide to browse all seven species."
+  },
+  "fish": [
+    {
+      "name": "Whale shark",
+      "range": "Warm oceans worldwide",
+      "diet": "Plankton and small fish",
+      "fact": "Those pale spots form a unique pattern on each whale shark. Researchers can identify individuals by comparing the markings behind the gills."
+    },
+    {
+      "name": "Blacktip reef shark",
+      "range": "Indo-Pacific reefs",
+      "diet": "Fish and crustaceans",
+      "fact": "Look for the dark cap on the tall dorsal fin. Young blacktip reef sharks often spend their first months in very shallow water close to shore."
+    },
+    {
+      "name": "Reef manta ray",
+      "range": "Tropical Indo-Pacific",
+      "diet": "Zooplankton",
+      "fact": "The two fins beside the mouth unfurl during feeding. They guide water and tiny drifting animals into the manta’s mouth."
+    },
+    {
+      "name": "Yellow tang",
+      "range": "Pacific coral reefs",
+      "diet": "Algae",
+      "fact": "A narrow snout helps this fish graze in crevices between corals. Its bright yellow color fades at night."
+    },
+    {
+      "name": "Moorish idol",
+      "range": "Indo-Pacific and eastern Pacific",
+      "diet": "Sponges and other reef life",
+      "fact": "The long white streamer trailing over its back is part of the dorsal fin. Its slender snout reaches into cracks to pick food off the reef."
+    },
+    {
+      "name": "Lyretail anthias",
+      "range": "Indo-Pacific reefs",
+      "diet": "Zooplankton",
+      "fact": "These orange fish gather above the reef where the current brings them food. A group’s largest female can become male when the dominant male disappears."
+    },
+    {
+      "name": "Blue tang",
+      "range": "Indo-Pacific coral reefs",
+      "diet": "Algae and plankton",
+      "fact": "A bright yellow tail and dark markings help you spot this fish in a school. At night, blue tangs shelter in narrow gaps in the reef."
+    }
+  ]
+}

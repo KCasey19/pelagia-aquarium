@@ -14,6 +14,7 @@ import { makeTunnel } from './tunnel.js';
 import { makeReef } from './reef.js';
 import { wildlife } from './life.js';
 import { controls } from './interface.js';
+import { languages, setLanguage, t as messages } from './languages.js';
 const canvas = document.querySelector('canvas');
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(68, 1, 0.045, 175);
@@ -213,6 +214,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 async function setup() {
+  setLanguage();
   renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -236,6 +238,23 @@ async function setup() {
 setup().catch((error) => {
   console.error(error);
   document.querySelector('.load').style.display = 'none';
-  document.querySelector('#loading small').textContent =
-    'The aquarium needs WebGL 2. Try a browser with hardware acceleration enabled, then reload this page.';
+  document.querySelector('main').inert = true;
+  // Keep the instructions readable even if WebGL cannot start the controls.
+  const picker = document.createElement('select');
+  for (const [code, entry] of languages) {
+    const option = new Option(entry.name, code);
+    option.lang = code;
+    picker.add(option);
+  }
+  picker.value = document.documentElement.lang;
+  function showError() {
+    document.querySelector('#loading small').textContent = messages.error;
+    picker.setAttribute('aria-label', messages.language);
+  }
+  picker.onchange = () => {
+    setLanguage(picker.value);
+    showError();
+  };
+  showError();
+  document.querySelector('#loading').append(picker);
 });
