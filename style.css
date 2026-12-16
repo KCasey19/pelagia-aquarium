@@ -799,3 +799,197 @@ dd {
     height: 37px;
   }
 }
+
+/* Native names help visitors find their language from any starting language. */
+dialog:has(.languages) {
+  width: min(340px, 92vw);
+}
+.languages {
+  display: grid;
+  gap: 5px;
+}
+.choice {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+  background-color: #9ee4ff09;
+}
+.choice[aria-pressed='true'] {
+  color: var(--aqua);
+  background: #63e3d11c;
+  border-color: #99f6e75e;
+}
+.choice svg {
+  width: 19px;
+  stroke-width: 2.2;
+}
+.panelHeader button,
+.row img,
+.travel,
+.how kbd,
+dt {
+  flex-shrink: 0;
+}
+.row {
+  height: auto;
+  min-height: clamp(58px, 8.85vh, 80px);
+  line-height: 1.35;
+}
+.row img {
+  height: calc(clamp(58px, 8.85vh, 80px) - 12px);
+}
+#label {
+  max-width: calc(100vw - 20px);
+}
+.how .desk span {
+  text-align: right;
+}
+:lang(ko) {
+  word-break: keep-all;
+}
+:is(h1, h2, h3):is(:lang(zh), :lang(ja), :lang(ko)) {
+  line-height: 1.24;
+  letter-spacing: 0.01em;
+}
+h1:is(:lang(zh), :lang(ja), :lang(ko)) {
+  font-size: clamp(28px, 3.1vw, 52px);
+}
+@media (max-width: 1310px) {
+  .hints {
+    position: static;
+    transform: none;
+    margin-bottom: 10px;
+  }
+}
+@media (min-width: 931px) and (max-width: 1130px) {
+  .hints {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .hints i {
+    margin: 0 3px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  #guide {
+    padding: 0 14px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1050px) and (pointer: fine) {
+  .in-lounge h1 {
+    font-size: 30px;
+  }
+  .in-lounge h1:lang(ja) {
+    font-size: 24px;
+  }
+  #sit {
+    left: 57%;
+    padding: 0 13px;
+  }
+}
+@media (min-width: 721px) and (max-width: 840px) and (pointer: fine) {
+  .in-lounge #guide span,
+  #sit kbd {
+    display: none;
+  }
+  .in-lounge #guide {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  #sit {
+    left: 64%;
+  }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  h1:is(:lang(zh), :lang(ja), :lang(ko)) {
+    font-size: 25px;
+  }
+  .travel {
+    flex: none;
+  }
+}
+@media (max-width: 410px) {
+  :root {
+    --pad: 14px;
+  }
+  .brand {
+    font-size: 27px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 33px;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button,
+  #shortcut {
+    width: 39px;
+    height: 39px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  h1:lang(ja) {
+    font-size: 22px;
+  }
+}
+@media (max-width: 363px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .brand img {
+    width: 41px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  h1:lang(ja) {
+    font-size: 20px;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .row {
+    padding: 6px 9px;
+    gap: 8px;
+  }
+  .row img {
+    width: 26%;
+  }
+}
+#loading:has(select) small {
+  max-width: 460px;
+  margin: 22px auto;
+  font-size: 15px;
+}
+#loading select {
+  color: white;
+  font: inherit;
+  padding: 9px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: #10394f;
+}
+@media (max-height: 430px) {
+  #loading:has(select) img {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .panelHeader:has(.back:not([hidden])) h2:lang(fr) {
+    font-size: 25px;
+  }
+  .detail img {
+    height: min(18vh, 150px);
+  }
+}
