@@ -1,0 +1,12 @@
+Pelagia Aquarium
+
+Original procedural meshes, motion and shaders for this project.
+
+Textures from Poly Haven (CC0)
+https://polyhaven.com/a/concrete_floor_02
+https://polyhaven.com/a/coral_ground_02
+https://polyhaven.com/a/sand_01
+
+Three.js is used under the MIT license.
+Cormorant Garamond and Manrope are used under the SIL Open Font License.
+The full license texts are included with the app.
