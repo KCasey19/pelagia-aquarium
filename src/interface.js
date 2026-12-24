@@ -43,15 +43,16 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
     $('#number').textContent = t.zone + ' 0' + (zone + 1);
     $('#place').textContent = t.zones[zone];
   }
-  function updateZone(s) {
+  function updateZone(s, passage = false) {
     const next = s === null ? 3 : Math.floor(mod(s + 24) / 48);
-    if (next === zone) return;
+    if (next === zone && state.passage === passage) return;
+    state.passage = passage;
     zone = next;
     const lounge = zone === 3;
     if (!lounge) lastZone = zone;
     document.body.classList.toggle('in-lounge', lounge);
     shortcut.querySelector('use').setAttribute('href', lounge ? '#arch' : '#sofa');
-    sit.hidden = !lounge;
+    sit.hidden = !lounge || passage;
     setSeated(false);
     zoneLabels();
   }
@@ -119,7 +120,7 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
   $('#prev').onclick = () => visit((zone + 3) % 4);
   $('#next').onclick = () => visit((zone + 1) % 4);
   $('#center').onclick = face;
-  shortcut.onclick = () => visit(zone === 3 ? lastZone : 3);
+  shortcut.onclick = () => visit(zone === 3 ? (state.passage ? 0 : lastZone) : 3);
   function wake() {
     clearTimeout(idle);
     document.body.classList.remove('quiet');
@@ -145,7 +146,7 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
     wake();
   }
   function interact() {
-    if (zone !== 3 || dialog.open) return;
+    if (zone !== 3 || state.passage || dialog.open) return;
     reset();
     state.up = state.angle = 0;
     setSeated(toggleSeat());
@@ -284,6 +285,7 @@ export function controls(canvas, moveTo, pick, toggleSeat) {
       <div class="touch"><b>${h.walk}</b><br>${h.touchWalk}</div>
       <div class="touch"><b>${h.look}</b><br>${h.touchLook}</div>
       <div class="plain"><b>${t.zones[3]}</b><br>${h.lounge}</div>
+      <div class="plain">${h.passage}</div>
       <div class="plain">${h.fish}</div>
     </div><button class="primary">${t.entrance}</button>` +
         (window.pelagiaFiles ? '' : `<a href="Pelagia.html" download="Pelagia.html">${t.download}</a>`),

@@ -1,3 +1,4 @@
+import { along, cross, eyeRise, height } from './passage-layout.js';
 import * as T from 'three';
 import { lounge } from './lounge-layout.js';
 import { cliffWall } from './cliff.js';
@@ -307,8 +308,16 @@ export function makeReef(scene) {
   const batches = templates.map(() => []),
     proto = new T.Object3D();
   const blocks = [];
+  // Lower the seabed around the stairs, retaining the coral banks on both sides.
+  function seabed(p) {
+    const d = along(p);
+    if (d < -6 || d > 12) return p;
+    const weight = 1 - clamp((Math.abs(cross(p)) - 3.9) / 3.7);
+    p.y -= weight * (height - eyeRise(d) + 3.8 * clamp((12 - d) / 4));
+    return p;
+  }
   function plant(kind, s, x, y, scale, angle) {
-    proto.position.copy(track(s, x, y));
+    proto.position.copy(seabed(track(s, x, y)));
     proto.rotation.set(rng(-0.18, 0.18), angle ?? rng(0, 6.28), rng(-0.19, 0.19));
     proto.scale.set(scale * rng(0.86, 1.2), scale * rng(0.83, 1.17), scale);
     proto.updateMatrix();
@@ -317,7 +326,7 @@ export function makeReef(scene) {
   for (let step = 0; step < L; step += 6) {
     for (let side of [-1, 1]) {
       let rocks = new Shape();
-      const at = (s, x, y) => track(step + s, x * side, y);
+      const at = (s, x, y) => seabed(track(step + s, x * side, y));
       rocks.grid(8, 5, (u, v) => {
         let p = at((side > 0 ? u : 1 - u) * 6, 3 + v * 14, -0.58);
         rocks.point(p, color(0xd9d9ce, 0.45 + 0.53 * Math.sin(v * Math.PI)), u, v, 1);
@@ -370,6 +379,17 @@ export function makeReef(scene) {
       for (let i = 0; i < 25; i++) {
         let r = rng(0.03, 0.33);
         boulder(rocks, at(rng(0, 6), rng(3.58, 6.2), -0.55), r, r * rng(0.5, 1), r * 0.92, 5);
+      }
+      // The outer boulders can extend several metres beyond their centres.
+      // Lower their inner edges below the glass and the doorway sightline.
+      const corner = V();
+      for (let k = 0; k < rocks.p.length; k += 3) {
+        corner.fromArray(rocks.p, k);
+        const d = along(corner),
+          width = Math.abs(cross(corner));
+        if (d < -7 || d > 11 || width >= 5) continue;
+        const floor = eyeRise(d) - height - 0.42;
+        rocks.p[k + 1] -= Math.max(0, corner.y - floor) * clamp((5 - width) / 2.25);
       }
       let mesh = rocks.mesh(solid, scene);
       blocks.push({ mesh, s: step + 3 });

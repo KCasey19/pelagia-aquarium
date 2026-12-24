@@ -35,7 +35,7 @@ assert(loungeEntry.y > seatedEye.y && floorFree(loungeEntry.x, loungeEntry.z));
 assert(throughGlass(loungeEntry, new Vector3(0, 0, -1)));
 const camera = new PerspectiveCamera(60, 1, 0.045, 175);
 camera.position.set(0, seatedEye.y, seatedEye.z);
-// Both side walls must be solid all the way from the front glass to the rear.
+// Both side walls stay solid above the new doorway.
 const ray = new Raycaster();
 for (const sign of [-1, 1]) {
   for (let j = 0; j <= 15; j++) {

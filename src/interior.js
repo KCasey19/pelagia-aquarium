@@ -1,3 +1,4 @@
+import { aperture, doorZ } from './passage-layout.js';
 import * as T from 'three';
 import { lounge } from './lounge-layout.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -179,8 +180,18 @@ export function interior(scene) {
   box(0, 0.264, B - 0.07, W * 2, 0.024, 0.14, 0xcf965a, emission);
   box(0, H - 0.14, B - 0.045, W * 2, 0.024, 0.09, 0xbf8c58, emission);
   for (const i of [-1, 1]) {
-    box(i * (W + 0.1), H * 0.5, middle, 0.2, H, depth + 0.01, oak, wall);
-    box(i * (W - 0.07), 0.12, middle, 0.14, 0.24, depth, trim);
+    const walls =
+      i < 0
+        ? [
+            [Z, doorZ - aperture],
+            [doorZ + aperture, B],
+          ]
+        : [[Z, B]];
+    for (const [start, end] of walls) {
+      box(i * (W + 0.1), H / 2, (start + end) / 2, 0.2, H, end - start, oak, wall);
+      box(i * (W - 0.07), 0.12, (start + end) / 2, 0.14, 0.24, end - start, trim);
+    }
+    if (i < 0) box(-W - 0.1, (H + 2.72) / 2, doorZ, 0.2, H - 2.72, 2 * aperture, oak, wall);
     const x = i * 5.7,
       z = B - 0.08;
     box(x, 2.14, z, 0.21, 2.21, 0.134, 0x4d3220, metal);

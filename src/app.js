@@ -1,3 +1,21 @@
+import { passage } from './passage.js';
+import {
+  join,
+  heading,
+  top,
+  end,
+  height,
+  point,
+  distanceFromDoor,
+  doorZ,
+  cross,
+  along,
+  tunnelCoords,
+  eyeRise,
+  passable,
+  slideDoor,
+  safe,
+} from './passage-layout.js';
 import * as T from 'three';
 import { track, yaw, turn, V, mod, shared, makeOcean, textures, clamp } from './world.js';
 import {
@@ -28,7 +46,15 @@ let inLounge = false,
   slide = null;
 const roomPos = V();
 let roomLens = loungeLens(1);
-const activeScene = () => (inLounge ? gallery.scene : scene);
+let bridge,
+  opening = 0;
+const reverseCamera = new T.PerspectiveCamera();
+const onStairs = () => inLounge && distanceFromDoor(roomPos) >= 0.32;
+const stairAngle = heading + Math.PI;
+const toHall = (p) => point(distanceFromDoor(p), doorZ - p.z, p.y);
+function fromHall(p) {
+  roomPos.set(-lounge.halfWidth - along(p), loungeEntry.y, doorZ - cross(p));
+}
 let s = 0,
   x = 0,
   look = 0,
@@ -43,11 +69,11 @@ function startS() {
 }
 function moveTo(zone) {
   if (zone !== null) {
+    opening = 0;
     inLounge = zone === 3;
     slide = null;
     seated = false;
     if (inLounge) {
-      gallery ??= createGallery(animals, terrain);
       roomPos.copy(loungeEntry);
     } else {
       s = mod(zone * 48 + startS());
@@ -60,9 +86,13 @@ function moveTo(zone) {
   forward = side = look = 0;
   fieldOfView();
   pitch = inLounge ? roomLens.pitch : 0.168;
+  if (onStairs()) {
+    look = -Math.PI / 2;
+    pitch = 0;
+  }
 }
 function toggleSeat() {
-  if (!inLounge || slide) return seated;
+  if (!inLounge || slide || distanceFromDoor(roomPos) > -0.43) return seated;
   forward = side = 0;
   seated = !seated;
   const angle = Math.atan2(Math.sin(look), Math.cos(look));
@@ -81,7 +111,8 @@ function toggleSeat() {
 function fieldOfView() {
   const a = camera.aspect;
   roomLens = loungeLens(a);
-  camera.fov = inLounge ? roomLens.fov : clamp(71 - (a - 1.6) * 12 + Math.max(0, 0.95 - a) * 26, 68, 99);
+  const wide = clamp(71 - (a - 1.6) * 12 + Math.max(0, 0.95 - a) * 26, 68, 99);
+  camera.fov = inLounge ? T.MathUtils.lerp(roomLens.fov, wide, clamp(distanceFromDoor(roomPos) / top)) : wide;
   camera.updateProjectionMatrix();
 }
 function resize() {
@@ -95,14 +126,19 @@ function resize() {
 }
 function pick(x, y) {
   ray.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, camera);
-  if (inLounge && !seated && !slide && ray.intersectObject(gallery.room.sofa, false).length) return 'sofa';
+  const room = inLounge && !onStairs();
+  if (room && !seated && !slide && ray.intersectObject(gallery.room.sofa, false).length) return 'sofa';
   const hits = ray.intersectObjects(
-    (inLounge ? gallery.fish : animals).all.filter((o) => o.visible),
+    (room ? gallery.fish : animals).all.filter((o) => o.visible),
     false,
   );
   if (!hits.length) return -1;
-  if (inLounge && !throughGlass(ray.ray.origin, ray.ray.direction)) return -1;
+  if (room && !throughGlass(ray.ray.origin, ray.ray.direction)) return -1;
   return hits[0].object.userData.species;
+}
+function walkable(x, z) {
+  const d = -lounge.halfWidth - x;
+  return d < -0.43 ? floorFree(x, z) : passable(d, z - doorZ, opening);
 }
 function loungeFrame(dt, u, v, bob) {
   if (slide) {
@@ -125,8 +161,8 @@ function loungeFrame(dt, u, v, bob) {
     for (let i = 0; i < parts; i++) {
       let x = roomPos.x + (v * dt) / parts,
         z = roomPos.z - (u * dt) / parts;
-      if (floorFree(x, roomPos.z)) roomPos.x = x;
-      if (floorFree(roomPos.x, z)) roomPos.z = z;
+      if (walkable(x, roomPos.z)) roomPos.x = x;
+      if (walkable(roomPos.x, z)) roomPos.z = z;
     }
   }
   if (seated && !slide) {
@@ -137,13 +173,79 @@ function loungeFrame(dt, u, v, bob) {
     forward = side = 0;
     bob = 0;
   }
-  camera.position.copy(roomPos);
+  const d = distanceFromDoor(roomPos);
+  opening = slideDoor(d, roomPos.z - doorZ, opening, dt);
+  const onRoute = d > -0.43;
+  ui.updateZone(null, onRoute);
+  if (onRoute || camera.fov !== roomLens.fov) fieldOfView();
+  const progress = clamp(d / end);
+  if (onRoute) roomPos.y = loungeEntry.y + eyeRise(d) - 0.04 * progress;
+  if (onStairs()) {
+    camera.position.copy(toHall(roomPos));
+    camera.rotation.set(pitch, -(look + stairAngle), 0);
+    const coords = d > end - 0.1 ? tunnelCoords(camera.position) : null;
+    if (coords && coords.x >= -2.31) {
+      s = coords.s;
+      x = coords.x;
+      look += stairAngle - yaw(s);
+      inLounge = false;
+      ui.updateZone(s);
+    }
+  } else {
+    camera.position.copy(roomPos);
+    camera.rotation.set(pitch, -look, 0);
+  }
   camera.position.y += bob;
-  camera.rotation.set(pitch, -look, 0);
   camera.updateMatrixWorld();
-  gallery.fish.update(t);
 }
 function update(dt) {
+  move(dt);
+  const room = inLounge && !onStairs();
+  const near = inLounge || Math.abs(s - join) < 24 || s < 21;
+  bridge.update(opening, near);
+  if (inLounge && (room || opening > 0)) gallery.fish.update(t);
+  if (!room || opening > 0) {
+    const section = inLounge ? join : s;
+    animals.update(t, section);
+    tunnel(section);
+    if (!room) terrain.cull(section, camera);
+  }
+  waterState(room);
+}
+function waterState(room) {
+  const section = inLounge ? join : s;
+  shared.gallery.value = room ? 1 : 0;
+  shared.deep.value = room ? 0.08 : (1 + Math.cos(((section - 48) * Math.PI) / 72)) ** 5 / 32;
+  shared.kelp.value = room ? 0 : (1 + Math.cos(((section - 96) * Math.PI) / 72)) ** 5 / 32;
+}
+function draw() {
+  const room = inLounge && !onStairs();
+  const drawHere = () => {
+    waterState(room);
+    renderer.render(room ? gallery.scene : scene, camera);
+  };
+  if (opening <= 0) {
+    drawHere();
+    return;
+  }
+  // Use the same view and projection on both sides of the sliding doorway.
+  reverseCamera.copy(camera);
+  if (room) reverseCamera.position.copy(toHall(camera.position));
+  else reverseCamera.position.set(roomPos.x, camera.position.y + height, roomPos.z);
+  reverseCamera.rotation.set(pitch, -(look + (room ? stairAngle : 0)), 0, 'YXZ');
+  bridge.draw(
+    renderer,
+    room,
+    reverseCamera,
+    (other) => {
+      waterState(!room);
+      if (room) terrain.cull(join, other);
+      renderer.render(room ? scene : gallery.scene, other);
+    },
+    drawHere,
+  );
+}
+function move(dt) {
   const control = ui.state;
   if (!control.paused) t += dt;
   shared.time.value = t;
@@ -165,21 +267,33 @@ function update(dt) {
   let y = 1.6 + (reducedMotion ? 0 : 0.018 * clamp(pace * 0.5) * Math.sin(step));
   ui.processTaps(dt);
   if (inLounge) {
-    shared.deep.value = 0.08;
-    shared.kelp.value = 0;
     loungeFrame(dt, u, v, y - 1.6);
     return;
   }
-  s = mod(s + (dt * u) / (1 - x * turn(s)));
-  x = clamp(x + dt * v, -2.31, 2.31);
+  const parts = Math.max(1, Math.ceil((pace * dt) / 0.09));
+  for (let i = 0; i < parts; i++) {
+    s = mod(s + (dt * u) / parts / (1 - x * turn(s)));
+    const nextX = x + (dt * v) / parts;
+    if (nextX < -2.31 && Math.abs(s - join) < 1.5) {
+      const p = track(s, nextX, y);
+      if (Math.abs(cross(p)) <= safe) {
+        fromHall(p);
+        look += yaw(s) - stairAngle;
+        inLounge = true;
+        loungeFrame(
+          ((parts - i - 1) * dt) / parts,
+          forward * Math.cos(look) - side * Math.sin(look),
+          side * Math.cos(look) + forward * Math.sin(look),
+          y - 1.6,
+        );
+        return;
+      }
+    }
+    x = clamp(nextX, -2.31, 2.31);
+  }
   ui.updateZone(s);
-  shared.deep.value = (1 + Math.cos(((s - 48) * Math.PI) / 72)) ** 5 / 32;
-  shared.kelp.value = (1 + Math.cos(((s - 96) * Math.PI) / 72)) ** 5 / 32;
-  animals.update(t, s);
   camera.position.copy(track(s, x, y));
   camera.rotation.set(pitch, -(yaw(s) + look), 0);
-  tunnel(s);
-  terrain.cull(s, camera);
 }
 let last = 0,
   est = 0,
@@ -192,7 +306,7 @@ function frame(now) {
   last = now;
   if (!document.hidden && !ui.state.open) {
     update(Math.min(0.17, raw));
-    renderer.render(activeScene(), camera);
+    draw();
     ui.hover(now);
     // Adapt resolution in small steps on slower mobile GPUs.
     if (raw > 0 && frames++ > 5) {
@@ -228,10 +342,12 @@ async function setup() {
   tunnel = makeTunnel(scene);
   terrain = makeReef(scene);
   animals = wildlife(scene);
+  gallery = createGallery(animals, terrain);
+  bridge = passage(scene, gallery.scene);
   ui = controls(canvas, moveTo, pick, toggleSeat);
   moveTo(0);
   update(0);
-  renderer.render(activeScene(), camera);
+  draw();
   document.body.classList.add('ready');
   requestAnimationFrame(frame);
 }

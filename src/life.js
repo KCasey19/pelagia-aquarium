@@ -1,3 +1,4 @@
+import { along, cross, point } from './passage-layout.js';
 import * as T from 'three';
 import {
   V,
@@ -177,14 +178,7 @@ function shark(whale = true) {
       ],
       skin,
     );
-    eye(
-      m,
-      whale ? -0.443 : -0.428,
-      whale ? 0.004 : 0.005,
-      whale ? 0.118 : 0.048,
-      whale ? 0.009 : 0.01,
-      side,
-    );
+    eye(m, whale ? -0.443 : -0.428, whale ? 0.004 : 0.005, whale ? 0.118 : 0.048, whale ? 0.009 : 0.01, side);
     for (let j = 0; j < 5; j++) {
       let a = whale ? -0.334 + j * 0.019 : -0.303 + j * 0.013;
       let b = whale ? 0.126 - (a + 0.35) * 0.083 : 0.065;
@@ -514,7 +508,7 @@ export function wildlife(scene) {
     near.push(mesh);
     herds.push({ path, mesh, base });
   };
-  function cross(kind, size, s, h, a, f, r, z) {
+  function crossing(kind, size, s, h, a, f, r, z) {
     large(
       kind,
       size,
@@ -540,14 +534,14 @@ export function wildlife(scene) {
       s,
     );
   }
-  cross(0, 8.8, 7.56, 5.99, 0.014, -0.049, 10.1, 6.2);
-  cross(2, 5.7, 15.1, 5.32, -0.78, 0.097, 8.7, 9);
+  crossing(0, 8.8, 7.56, 5.99, 0.014, -0.049, 10.1, 6.2);
+  crossing(2, 5.7, 15.1, 5.32, -0.78, 0.097, 8.7, 9);
   circle(1, 3.25, 7.2, -6.42, 3.34, -0.15, 8, 1.8, -0.144);
   circle(2, 3.83, 10.85, 6.84, 4.16, -0.86, 6, 2.15, 0.14);
   for (let s = 24; s < 144; s += 24) {
     let ray = s === 48;
-    cross(ray ? 2 : 1, ray ? 7.4 : 4.5, s + 7.8, ray ? 5.87 : 5.4, 0.07, -0.083, 9.4, 6.4);
-    cross(s === 96 ? 2 : 1, 4.8, s + 11.4, 6.15, 1.87, 0.098, 9, 5.6);
+    crossing(ray ? 2 : 1, ray ? 7.4 : 4.5, s + 7.8, ray ? 5.87 : 5.4, 0.07, -0.083, 9.4, 6.4);
+    crossing(s === 96 ? 2 : 1, 4.8, s + 11.4, 6.15, 1.87, 0.098, 9, 5.6);
     circle(1, 3.32, s + 6, -6.56, 3.32, rng(-2, 2), 9, 2, -0.145);
     circle(2, 4.31, s + 7, 7.2, 4.02, rng(1, 5), 7, 1.55, 0.103);
   }
@@ -574,8 +568,40 @@ export function wildlife(scene) {
     school(5, 11, s + 5.8, -flip * 5.13, 2.55, 1.13, 0.29, 0, -0.24);
     school(7, 32, s + 10, flip * 9.35, 5.7, 2.29, 0.381, 0, 0.16);
   }
+  // Two small shoals cruise alongside the glass stairs.
+  const flights = [-1, 1].map((sign, i) => {
+    const kind = i ? 6 : 3;
+    const mesh = new T.InstancedMesh(geometries[kind], materials[kind], 12);
+    mesh.userData = { species: kind, base: 141 };
+    scene.add(mesh);
+    near.push(mesh);
+    return { sign, mesh };
+  });
   const all = near.concat(small.filter((o) => o.kind < 7).map((o) => o.batch));
   function update(t, s) {
+    for (const { mesh, sign } of flights) {
+      mesh.visible = Math.abs(mod(141 - s + L / 2) - L / 2) < 19;
+      if (!mesh.visible) continue;
+      for (let i = 0; i < mesh.count; i++) {
+        const a = t * 0.32 + i * 1.73 + sign;
+        const at = (a) =>
+          point(
+            5.3 + 2.6 * Math.sin(a) + 0.48 * Math.sin(i * 43),
+            sign * (3.1 + 0.59 * Math.cos(a) + 0.32 * Math.sin(i)),
+            3.08 + 1.06 * Math.sin(a) + 0.45 * Math.cos(i * 3) + 0.22 * Math.sin(3 * a),
+          );
+        proxy.position.copy(at(a));
+        const dir = at(a + 0.01)
+          .sub(proxy.position)
+          .normalize();
+        proxy.rotation.set(0, Math.atan2(dir.z, -dir.x), -Math.asin(dir.y), 'YZX');
+        proxy.scale.setScalar(0.38 + 0.08 * Math.sin(i * 43));
+        proxy.updateMatrix();
+        mesh.setMatrixAt(i, proxy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.boundingSphere = null;
+    }
     for (let { mesh, path, base } of herds) {
       mesh.visible = Math.abs(mod(base - s + L / 2) - L / 2) < 32;
       if (!mesh.visible) continue;
@@ -583,6 +609,9 @@ export function wildlife(scene) {
         d = path(t + 0.02)
           .sub(p)
           .normalize();
+      const clearance =
+        clamp((5.4 - Math.abs(cross(p))) / 2.1) * clamp((along(p) - 0.5) / 2.5) * clamp((14 - along(p)) / 2);
+      p.y += clearance * Math.max(0, 4.6 - p.y);
       mesh.position.copy(p);
       mesh.rotation.set(0.08 * Math.sin(t * 0.81 + base), Math.atan2(d.z, -d.x), -Math.asin(d.y), 'YZX');
     }
@@ -596,12 +625,16 @@ export function wildlife(scene) {
         let u = base + Math.sin(b) * 3.46 + offset + 0.14 * Math.cos(t + alpha);
         let v = x + Math.sign(x) * (0.79 * (1 - Math.cos(b)) + distance + 0.16 * Math.sin(t + alpha));
         proxy.position.copy(
-          track(
-            u,
-            v,
-            Math.max(1.14, h + level + 0.155 * Math.sin(1.1 * t + alpha) + 0.28 * Math.cos(a * 3)),
-          ),
+          track(u, v, Math.max(1.14, h + level + 0.155 * Math.sin(1.1 * t + alpha) + 0.28 * Math.cos(a * 3))),
         );
+        const d = along(proxy.position);
+        if (d > 2 && d < 13.4) {
+          const lift =
+            clamp((4.5 - Math.abs(cross(proxy.position))) / 2.15) *
+            clamp((d - 2) / 2) *
+            clamp((13.4 - d) / 1.5);
+          proxy.position.y += lift * Math.max(0, 3.94 - proxy.position.y);
+        }
         let rot = Math.atan2(-3.46 * Math.cos(b), -Math.sign(x) * 0.79 * Math.sin(b));
         proxy.rotation.set(
           0.06 * Math.cos(alpha + t * 3),

@@ -1,3 +1,4 @@
+import { openingGLSL } from './passage-layout.js';
 import * as T from 'three';
 import { L, TAU, V, track, Shape, R, shared, shader, vertex, water } from './world.js';
 const steel = 0x8ba9bc,
@@ -13,6 +14,7 @@ export function makeTunnel(scene) {
     water +
       `
  void main(){
+   ${openingGLSL}
    float d=distance(pos,cameraPosition);
    vec3 dir=normalize(pos-cameraPosition);
    vec3 n=faceforward(normalize(nrm),dir,normalize(nrm));
@@ -70,6 +72,7 @@ export function makeTunnel(scene) {
     water +
       `
  void main(){
+   ${openingGLSL}
    vec3 dir=normalize(pos-cameraPosition);
    float f=1.-abs(dot(dir,normalize(nrm)));
    float d=length(pos-cameraPosition);
@@ -140,13 +143,7 @@ export function makeTunnel(scene) {
     }
     function rib(ds, r, ds2, r2, c, k = 0) {
       m.grid(72, 1, (u, v) =>
-        m.point(
-          glassPoint(s + 5.45 + (v ? ds2 : ds), u * (Math.PI + 0.21) - 0.105, v ? r2 : r),
-          c,
-          u,
-          v,
-          k,
-        ),
+        m.point(glassPoint(s + 5.45 + (v ? ds2 : ds), u * (Math.PI + 0.21) - 0.105, v ? r2 : r), c, u, v, k),
       );
     }
     rib(-0.12, R + 0.12, -0.12, R - 0.08, trim);

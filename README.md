@@ -28,6 +28,7 @@ The offline edition includes all translations. To update the controls, help or f
 - Drag with a mouse or swipe elsewhere on the screen to look in any direction. Q and E turn. R or the target button faces forward.
 - Walk through the three tunnel zones or use the chevrons beside the current zone to switch among all four locations.
 - Choose the sofa icon for Ocean Lounge. You arrive standing in the center of the room facing the aquarium, with the sofa behind you. Choose Sit down or press F to sit. The camera keeps the same field of view as you sit or stand. Drag or swipe to look up to 63° above the horizon. While seated, the arrow keys also tilt the view and turn it 60° to either side. The glass is on the front wall only. The controls fade away after 4.5 seconds. Move the pointer or touch the screen to bring them back. Choose Stand up or press F to walk again. Use the arch icon to return to your last tunnel zone.
+- To walk from Ocean Lounge to Coral Reef, face the tank, turn left and approach the automatic door. Cross the lower landing, climb 20 steps and follow the glass passage to the tunnel. To return, look behind you on the left at the Zone 1 starting point and follow the Ocean Lounge sign.
 - Select a fish to identify it. G opens the field guide. H opens help. Escape closes a panel.
 - M toggles ambient water audio. Space pauses or resumes the underwater animation when the view has focus.
 
@@ -39,5 +40,6 @@ The offline edition includes all translations. To update the controls, help or f
 - `src/interior.js` models the Ocean Lounge, and `src/gallery.js` animates its panoramic tank.
 - `src/cliff.js` forms the rock face around the back and sides of the lounge tank.
 - `src/lounge-layout.js` defines the lounge dimensions, walking boundaries and seated camera. Run `node tests/lounge.mjs` to check the camera and lighting across screen shapes.
+- `src/passage-layout.js` and `src/passage.js` connect the lounge and the tunnel. Run `node tests/passage.mjs` to check the stairs and doorway.
 - `src/interface.js` and `src/audio.js` handle input, species information and synthesized sound.
 - `public/` contains interface assets, local textures and licenses. See `public/credits.txt`.
