@@ -2,6 +2,7 @@ import { along, cross, eyeRise, height } from './passage-layout.js';
 import * as T from 'three';
 import { lounge } from './lounge-layout.js';
 import { cliffWall } from './cliff.js';
+import { shipwreck } from './shipwreck.js';
 import {
   L,
   V,
@@ -464,15 +465,21 @@ export function galleryReef(scene, { templates, mats, solid }) {
   for (let x = -22; x <= 22; x += 1.8) {
     const y = 2.1 + 1.17 * Math.sin(0.41 * x) + rng(0.75, 2.2);
     boulder(rocks, V(x, -0.45, rng(-25, -22)), 3.5, y, 3.5);
-    boulder(rocks, V(x, 0, rng(-21, -18.7)), 2.4, rng(0.54, 1.55), 2.1);
+    boulder(rocks, V(x, 0, rng(-21, -18.7)), 2.4, rng(0.54, 1.55) * (Math.abs(x) < 4 ? 0.36 : 1), 2.1);
   }
   // Low foreground colonies frame the schools without obstructing the view.
   for (let j = -13; j <= 13; j++) {
     const x = j * 1.05 + rng(-0.34, 0.34);
-    const h = 0.32 + Math.min(2.9, Math.max(0, (Math.abs(x) - 3) * 0.41)) * (0.71 + rng(0, 0.35));
+    const h = 0.21 + Math.min(2.9, Math.max(0, (Math.abs(x) - 4.3) * 0.47)) * (0.71 + rng(0, 0.35));
     const z = -14.5 + Math.min(5, Math.abs(x) * 0.53) + rng(-0.25, 0.25);
     boulder(rocks, V(x, -0.48, z), 1.43, h + 0.39, 1.36);
-    place(choose([0, 1, 5, 2, 6, 7, 8, 3, 10]), x, h - 0.27, z, rng(0.96, 1.81));
+    place(
+      choose([0, 1, 5, 2, 6, 7, 8, 3, 10]),
+      x,
+      h - 0.27,
+      z,
+      rng(0.96, 1.81) * (Math.abs(x) < 5 ? 0.58 : 1),
+    );
     boulder(rocks, V(x - 0.31, -0.26, z + 1.14), 1.1, h * 0.59, 1.24);
     place(choose([9, 6, 4, 8, 10, 7, 5]), x - 0.28, h * 0.59 - 0.38, z + 1.12, rng(0.64, 1.17));
   }
@@ -507,6 +514,7 @@ export function galleryReef(scene, { templates, mats, solid }) {
     }
   }
   cliffWall(scene, mats, place);
+  const wreck = shipwreck(scene, place);
   rocks.mesh(solid, scene);
   plants.forEach((list, i) => {
     if (!list.length) return;
@@ -514,4 +522,5 @@ export function galleryReef(scene, { templates, mats, solid }) {
     list.forEach((m, j) => mesh.setMatrixAt(j, m));
     scene.add(mesh);
   });
+  return wreck;
 }

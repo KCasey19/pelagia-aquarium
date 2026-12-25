@@ -134,6 +134,7 @@ function pick(x, y) {
   );
   if (!hits.length) return -1;
   if (room && !throughGlass(ray.ray.origin, ray.ray.direction)) return -1;
+  if (room && ray.intersectObject(gallery.wreck, false)[0]?.distance < hits[0].distance) return -1;
   return hits[0].object.userData.species;
 }
 function walkable(x, z) {
