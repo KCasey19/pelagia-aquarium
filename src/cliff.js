@@ -32,7 +32,12 @@ function pointOnWall(s, y, height) {
   const bend = Math.max(0, Math.abs(s) - 26);
   const angle = Math.min(Math.PI / 2, bend / 12);
   const x = Math.min(26, Math.abs(s)) + 12 * Math.sin(angle);
-  const z = -14 - 12 * Math.cos(angle) + Math.max(0, bend - 6 * Math.PI);
+  // Extend the existing cleft behind the two peaks all the way past
+  // the stern. Leave room for fish below the rocky overhangs.
+  const edge = Math.abs(s + 0.36) + 0.26 * rockNoise(s * 0.72, y * 0.49);
+  const rim = clamp((edge - 4.85 - 0.52 * clamp(3.8 - y)) / 2.85);
+  const recess = 24 * (1 - rim * rim * (3 - 2 * rim));
+  const z = -14 - 12 * Math.cos(angle) + Math.max(0, bend - 6 * Math.PI) - recess;
   // Sloping beds with narrow eroded seams and taller fractured buttresses.
   const a = s + 0.16 * y + 0.52 * rockNoise(s * 0.86, y * 0.32);
   const b = y + s * 0.075 + 0.27 * Math.sin(s * 0.67) + 0.22 * rockNoise(s * 0.51, y * 0.79);

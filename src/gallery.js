@@ -29,7 +29,7 @@ function galleryAnimals(scene, { geometries, materials }) {
   pod(0, 7.8, 1, 0.35, 7.8, -10.8, 11.7, 1.33, 0.06, -0.96);
   pod(2, 4.45, 1, 1.35, 4.84, -10.34, 7.32, 1.69, -0.104, 1.15);
   pod(1, 3.62, 1, -1.7, 3.42, -9.84, 6.91, 1.45, -0.143, -0.72);
-  pod(1, 3.74, 1, 0.9, 9.45, -20.38, 11.73, 0.76, -0.088, -1.58);
+  pod(1, 3.74, 1, 0.9, 9.45, -16.51, 11.73, 0.76, -0.088, -1.58);
   pod(2, 4.5, 1, -4, 5.87, -10.53, 10.14, 0.91, 0.082, -0.53);
   pod(3, 0.49, 11, -1.95, 2.35, -7.57, 3.08, 0.86, 0.19, -1.63, 1.45);
   pod(4, 0.57, 5, 1.04, 1.95, -7.65, 3.39, 0.82, -0.235, 1.32, 0.98);
@@ -64,9 +64,8 @@ function galleryAnimals(scene, { geometries, materials }) {
   pod(7, 0.72, 39, 0, 36.7, -10.75, 14.3, 1.4, 0.104, 0.82, 3.74);
   pod(1, 5.35, 1, -3.25, 44.5, -12.25, 14.62, 2.42, 0.069, -0.61);
   pod(7, 0.83, 45, 0.2, 49.3, -10.35, 15.6, 1.42, -0.095, 0.24, 4.16);
-  // Yellow tangs cross the torn planks twice on each circuit, turning
-  // beyond the hull on the open-water side and near the glass.
-  const swimmers = pod(3, 0.42, 8, 0.56, 1.36, 0.28, 0.74, 3.63, 0.31, 0.46, 0.19, wreckPose);
+  // Yellow tangs pass through the breach and turn on either side of the wreck.
+  const swimmers = pod(3, 0.33, 8, 0.56, 1.36, 0.03, 0.74, 3.72, 0.24, 0.46, 0.19, wreckPose);
   swimmers.name = 'Wreck swimmers';
   function update(t) {
     for (const { kind, mesh, members, x, y, z, w, depth, speed, phase, frame } of pods) {

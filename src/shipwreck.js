@@ -1,11 +1,13 @@
 import * as T from 'three';
 import { Shape, V, TAU, color, generator, shader, shared, vary, water } from './world.js';
 
-// All hull coordinates are in metres. Tip the bow into the sand and list
-// away from the glass. The shoal uses this same frame for its crossings.
+// The keel runs from the back of the ravine along +Z, directly toward
+// the sofa. List to port about that axis, then dip the stem into the sand.
+const scale = 1.47;
 export const wreckPose = new T.Matrix4()
-  .makeRotationFromEuler(new T.Euler(-0.145, 0.16, -0.064, 'YXZ'))
-  .setPosition(-0.3, 0, -16.6);
+  .makeRotationFromEuler(new T.Euler(0.082, -Math.PI / 2, 0.135, 'XZY'))
+  .scale(V(scale, scale, scale))
+  .setPosition(0.4, 0.62, -30.1);
 
 const wreckVertex =
   vary +
@@ -50,7 +52,8 @@ void main(){
  }else if(id>2.5){
     // Tanned canvas, darkened seams and water stains along the tears.
     float seam=abs(fract(st.x*10.+.5)-.5);
-    c*=.67+.42*stain+.47*fleck+.1*cos(st.x*62.8);
+    c*=.56+.35*stain+.44*fleck+.1*cos(st.x*62.8);
+    c*=1.+.82*smoothstep(9.,16.,pos.y);
     c*=.75+.25*smoothstep(.01,.065,seam);
     c*=1.-.34*smoothstep(.58,1.,st.y+.18*stain);
     lit=.46+.55*abs(dot(n,sun));
@@ -65,19 +68,22 @@ void main(){
  c*=vec3(1.57,.87,.86);
  c*=.59+.7*lit+.44*light+.08*n.y;
  c*=.5+.5*smoothstep(-.4,2.2,pos.y);
- gl_FragColor=vec4(underwater(c,pos,distance(pos,cameraPosition)),1.);
+ // Preserve a little directional light on distant canvas and timbers.
+ vec3 submerged=underwater(c,pos,distance(pos,cameraPosition));
+ float recovery=.092*smoothstep(12.,26.,-pos.z);
+ gl_FragColor=vec4(mix(submerged,c*vec3(.39,.64,.75),recovery),1.);
 }`;
 
-const oak = 0x975338,
+const oak = 0x76432a,
   dark = 0x3b231a,
-  brass = 0xf0b85b,
+  brass = 0xc99655,
   rope = 0x38271f;
 const stern = -8.4,
   bow = 6.8;
 const deck = (x) => 2.72 + 1.26 * (Math.max(0, -x) / -stern) ** 3 + 0.83 * (Math.max(0, x) / bow) ** 4;
 function hull(x, level, side) {
   const t = (x - stern) / (bow - stern);
-  const width = 2.18 * (1 - 0.32 * (1 - t) ** 6 - 0.983 * t ** 5);
+  const width = 2.83 * (1 - 0.32 * (1 - t) ** 6 - 0.983 * t ** 7.3);
   return V(
     x + (1 - level) ** 2 * (1.37 - 3.68 * t),
     -1.55 + (deck(x) + 1.55) * level,
@@ -109,6 +115,19 @@ function buildHull(m, rng, grow) {
             [gap[1], bow],
           ]
         : [[stern, bow]];
+      // A second impact exposed the ribs below the starboard ports.
+      if (side < 0 && row >= 7 && row <= 12) {
+        const [left, right] = [
+          [5.45, 5.84],
+          [4.97, 6.12],
+          [4.56, 6.32],
+          [4.88, 6.14],
+          [5.14, 6.38],
+          [5.66, 5.96],
+        ][row - 7];
+        const [start] = ranges.pop();
+        ranges.push([start, left], [right, bow]);
+      }
       for (const [a, b] of ranges) {
         const wood = color(row === 13 || row === 16 ? dark : oak, rng(0.79, 1.22));
         const split = rng(-0.35, 0.35);
@@ -178,8 +197,10 @@ function buildHull(m, rng, grow) {
       m.tube(rail, 0.061, oak, 6, 1);
     }
     // Exposed ribs either side of the broken deck.
-    for (const x of [-1.44, 2.69]) {
-      const rib = Array.from({ length: 12 }, (_, i) => hull(x, 0.29 + i * 0.065, side * 0.966));
+    for (const x of [-1.44, 2.69, 4.55, 5.24, 6.38]) {
+      const rib = Array.from({ length: 12 }, (_, i) =>
+        hull(x, 0.29 + i * 0.065, side * (x > 4 ? 0.91 : 0.966)),
+      );
       m.tube(rib, 0.125, dark, 7, 1);
     }
   }
@@ -238,6 +259,93 @@ function buildHull(m, rng, grow) {
     [6.13, 0.99, 11, 1.32],
   ]) {
     grow(i, hull(x, h, 1.018), s);
+  }
+}
+
+// Heavy stem, paired head rails and a fouled iron anchor. The stem follows
+// the rake of the very front plank from the buried keel to the bowsprit.
+function prow(m, grow) {
+  const iron = 0x443b2b;
+  const stem = Array.from({ length: 18 }, (_, i) => hull(bow, 0.31 + i * 0.042, 0).add(V(0.06)));
+  m.tube(stem, 0.135, dark, 10, 1);
+  m.tube(
+    stem.map((q) => q.clone().add(V(0.106))),
+    0.048,
+    brass,
+    6,
+    2,
+  );
+  for (const side of [-1, 1]) {
+    for (const [level, lift] of [
+      [0.72, 3.59],
+      [0.91, 3.9],
+      [1, 4.05],
+    ]) {
+      const base = hull(5.78, level, side);
+      const curve = new T.QuadraticBezierCurve3(base, V(6.9, base.y - 0.27, 1.19 * side), V(7.55, lift, 0));
+      m.tube(
+        curve.getPoints(12),
+        level === 1 ? 0.066 : 0.04,
+        level === 1 ? oak : brass,
+        6,
+        level === 1 ? 1 : 2,
+      );
+    }
+    for (const x of [3.85, 5.6, 6.55]) {
+      const points = Array.from({ length: 14 }, (_, i) => hull(x, 0.4 + i * 0.046, side * 1.012));
+      m.tube(points, 0.059, dark, 6, 1);
+      for (const i of [1, 4, 7, 11]) m.oval(points[i], 0.069, 0.069, 0.069, brass, 6, 4, 2);
+    }
+  }
+  const hoop = (p, r, thickness) => {
+    m.tube(
+      Array.from({ length: 15 }, (_, i) => {
+        const a = (i * TAU) / 14;
+        return p.clone().add(V(0, r * Math.sin(a), r * Math.cos(a)));
+      }),
+      thickness,
+      iron,
+      6,
+      1,
+    );
+  };
+  const at = (y, z = 0) => V(6.36, y, 1.59 + z - 0.39 * (y - 2));
+  m.tube([hull(5.31, 1, 1), at(2.94)], 0.073, rope, 7, 1);
+  hoop(at(2.83), 0.141, 0.04);
+  m.tube([at(2.72), at(1.18)], [0.074, 0.106], iron, 8, 1);
+  m.tube([at(2.54, -0.53), at(2.54, 0.53)], 0.087, oak, 7, 1);
+  for (const side of [-1, 1]) {
+    m.tube(
+      [at(1.25), at(1.32, 0.28 * side), at(1.46, 0.49 * side), at(1.74, 0.61 * side)],
+      [0.107, 0.097, 0.086, 0.023],
+      iron,
+      7,
+      1,
+    );
+    m.tube(
+      [at(1.46, 0.49 * side), at(1.61, 0.54 * side), at(1.83, 0.6 * side)],
+      [0.048, 0.131, 0.006],
+      iron,
+      4,
+      1,
+    );
+    m.tube([at(2.54, 0.42 * side), at(2.54, 0.49 * side)], 0.099, iron, 7, 1);
+  }
+  const growth = generator(133);
+  for (let i = 0; i < 57; i++) {
+    const origin = hull(growth(5.7, 6.6), growth(0.69, 0.79), -1);
+    const r = growth(0.024, 0.065);
+    m.tube([origin, origin.clone().add(V(r, 0.45 * r, -r))], [r, 0.69 * r], 0xa09170, 6, 1);
+  }
+  for (const [x, h, type, size] of [
+    [6.31, 0.7, 6, 0.63],
+    [5.63, 0.96, 11, 1.53],
+    [4.38, 0.99, 0, 1.08],
+    [4.76, 0.58, 7, 0.77],
+    [5.32, 0.72, 10, 0.66],
+    [6.57, 0.94, 10, 0.62],
+  ]) {
+    grow(type, hull(x, h, -1.019), size);
   }
 }
 
@@ -332,12 +440,22 @@ function rigging(m, rng, grow) {
 
   // Each strip has its own frayed edge. Long V-shaped tears and holes
   // remove triangles so the cliff and distant animals show through.
-  function sail(p, top, w, h, angle, slant, fabric, tears, holes) {
-    const centre = p.clone().add(V(0.07, 0, 0.15));
-    const dir = V(Math.cos(angle), slant, Math.sin(angle));
+  function sail(p, top, w, h, angle, slant, fabric, tears, holes, lowerYard) {
+    const centre = p.clone().add(V(0.16, 0, 0));
+    const dir = V(Math.sin(angle), slant, -Math.cos(angle));
+    const wind = V(Math.cos(angle), 0, Math.sin(angle));
     const edge = (u) => centre.clone().addScaledVector(dir, w * (u - 0.5));
     m.tube([edge(-0.075), centre, edge(1.075)], [0.062, 0.118, 0.058], oak, 9, 1);
     for (const u of [-0.055, 1.055]) stay(top, edge(u), 0.12);
+    // The weathered lifts and loose sheets hang down toward the rails.
+    for (const side of [-1, 1]) {
+      const end = edge(0.5 - 0.565 * side);
+      if (lowerYard) stay(end, lowerYard(0.5 - side * 0.43), 0.46, 0.021);
+      else if (p.y < 7) {
+        stay(end, hull(4.72, 1, side), 0.7, 0.033);
+        stay(end, hull(3.04, 0.99, side), 1.23, 0.022);
+      } else stay(end, hull(-2.38, 1, side), 0.88, 0.029);
+    }
     const cols = 68,
       rows = 32;
     const rag = Array.from({ length: cols + 1 }, (_, i) => {
@@ -353,9 +471,12 @@ function rigging(m, rng, grow) {
         const billow = Math.sin(t * Math.PI * 0.89);
         const fold = 0.085 * Math.sin(u * 44 + t * 3) + 0.06 * Math.cos(u * 27 - t * 4);
         const q = edge(u).addScaledVector(dir, (u - 0.5) * (0.26 * t - 0.58 * billow));
-        q.x += (slant < 0 ? 0.26 : -0.16) * billow + 0.2 * t * t + 0.055 * t * Math.sin(u * 39 + t * 11);
+        q.z += (slant < 0 ? 0.26 : -0.16) * billow + 0.2 * t * t + 0.055 * t * Math.sin(u * 39 + t * 11);
         q.y -= h * t + 0.081 * Math.sin(u * Math.PI);
-        q.z += t * 0.32 + billow * (0.77 + 0.21 * Math.sin(u * Math.PI) + fold) + fold * t + 0.08;
+        q.addScaledVector(
+          wind,
+          t * 0.32 + billow * (0.77 + 0.21 * Math.sin(u * Math.PI) + fold) + fold * t + 0.08,
+        );
         const d = m.point(q, fabric, u, t, 3);
         if (!j || !i) continue;
         if (holes.some(([x, y, rx, ry]) => ((u - x) / rx) ** 2 + ((t - y) / ry) ** 2 < rng(0.69, 1.35)))
@@ -364,16 +485,17 @@ function rigging(m, rng, grow) {
         m.i.push(a, a + 1, d - 1, a + 1, d, d - 1);
       }
     }
+    return edge;
   }
-  const main = mast(-1.94, 11.48, -0.138, 8.49);
-  const fore = mast(3.59, 9.03, 0.087, 6.46);
-  sail(
-    main(7.92),
-    main(9.47),
-    5.25,
-    3.76,
-    0.37,
-    0.093,
+  const main = mast(-1.94, 12.74, -0.098, 9.72);
+  const fore = mast(3.59, 7.61, 0.058, 6.86);
+  const lowerYard = sail(
+    main(9.27),
+    main(10.39),
+    8.45,
+    3.17,
+    0.095,
+    0.035,
     0xc5ac7e,
     [
       [0.06, 0.056, 0.26],
@@ -391,12 +513,12 @@ function rigging(m, rng, grow) {
     ],
   );
   sail(
-    main(10.76),
-    main(11.46),
-    3.81,
-    1.99,
-    0.4,
-    0.051,
+    main(12.05),
+    main(12.74),
+    5.88,
+    2.13,
+    0.18,
+    -0.068,
     0xd9c393,
     [
       [0.03, 0.1, 0.28],
@@ -408,21 +530,22 @@ function rigging(m, rng, grow) {
       [0.28, 0.33, 0.075, 0.09],
       [0.56, 0.54, 0.041, 0.16],
     ],
+    lowerYard,
   );
   sail(
-    fore(8.06),
-    fore(9),
-    4.05,
-    3.92,
-    -0.34,
-    -0.176,
+    fore(6.23),
+    fore(7.61),
+    7.13,
+    2.24,
+    -0.22,
+    -0.31,
     0xe1c395,
     [
       [0.076, 0.106, 0.47],
-      [0.21, 0.073, 0.29],
+      [0.21, 0.048, 0.51],
       [0.48, 0.065, 0.53],
-      [0.76, 0.04, 0.28],
-      [0.94, 0.051, 0.32],
+      [0.76, 0.095, 0.55],
+      [0.91, 0.109, 0.56],
     ],
     [
       [0.29, 0.47, 0.077, 0.096],
@@ -432,12 +555,12 @@ function rigging(m, rng, grow) {
   );
   const tip = V(9.2, 4.67),
     stump = V(-6.94, 6.69, -0.38);
-  stay(main(11.38), fore(9), 0.54);
-  stay(main(8.43), fore(6.44), 0.68);
+  stay(main(12.69), fore(7.61), 0.54);
+  stay(main(9.75), fore(6.84), 0.68);
   stay(main(10.86), stump, 0.39);
-  stay(main(8.46), hull(stern, 1, 1), 0.53);
-  stay(fore(8.98), tip, 0.4, 0.034);
-  stay(fore(6.43), tip, 0.37);
+  stay(main(9.74), hull(stern, 1, 1), 0.53);
+  stay(fore(7.61), tip, 0.4, 0.034);
+  stay(fore(6.84), tip, 0.37);
   for (const side of [-1, 1]) stay(tip, hull(5.49, 0.73, side), 0.36, 0.037);
   // A remnant of the triangular jib still caught on the forestay.
   const length = Array.from({ length: 39 }, (_, i) => {
@@ -446,7 +569,7 @@ function rigging(m, rng, grow) {
   });
   m.grid(38, 12, (u, v, i) => {
     const s = 0.31 + 0.65 * u;
-    const p = fore(8.98).lerp(tip, s);
+    const p = fore(7.61).lerp(tip, s);
     p.y -= 4 * 0.4 * s * (1 - s) + length[i] * v;
     p.z += 0.02 + 0.54 * Math.sin(v * 2.65) * (1 - u);
     p.x += v * (1 - u) * (0.34 + 0.09 * Math.cos(11 * v)) + 0.16 * Math.sin(v * 4);
@@ -462,8 +585,8 @@ function rigging(m, rng, grow) {
   m.tube([yard, stump, V(-5.34, 7.56, -1.2)], [0.072, 0.11, 0.027], oak, 8, 1);
   stay(yard, main(8.38), 0.81);
   stay(stump, hull(-5.34, 1, 1), 0.26);
-  grow(10, main(8.73), 0.81);
-  grow(11, fore(6.69), 0.95);
+  grow(10, main(10.01), 0.81);
+  grow(11, fore(7.14), 0.95);
 }
 
 function bubbles(scene, rng) {
@@ -471,8 +594,8 @@ function bubbles(scene, rng) {
     seeds = [];
   for (const [x, y, z, n] of [
     [-0.71, 1.29, 2.29, 38],
-    [4.67, 2.95, 1.38, 24],
-    [-6.23, 4.48, 1.77, 17],
+    [5.74, 3.22, 1.01, 28],
+    [4.85, 2.89, -1.87, 22],
   ]) {
     for (let i = 0; i < n; i++) {
       const p = V(x + rng(-0.067, 0.067), y, z).applyMatrix4(wreckPose);
@@ -524,9 +647,10 @@ export function shipwreck(scene, place) {
     rng = generator(1654);
   function grow(kind, p, size) {
     const q = p.applyMatrix4(wreckPose);
-    place(kind, q.x, q.y, q.z, size);
+    place(kind, q.x, q.y, q.z, size * scale);
   }
   buildHull(m, rng, grow);
+  prow(m, grow);
   cabin(m, grow);
   rigging(m, rng, grow);
   const ship = m.mesh(shader(shared, wreckVertex, wreckFragment), scene);

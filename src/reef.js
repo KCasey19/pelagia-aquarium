@@ -62,7 +62,7 @@ void main(){
  float amb=max(0.,.5+n.y*.5);
  if(id<-.5){
     // Veins of sediment and patches of blue-green growth on the escarpment.
-    vec2 q=vec2(st.x, pos.y)*.149;
+    vec2 q=vec2(st.x + min(0.,pos.z+29.)*sign(st.x), pos.y)*.149;
     vec3 stoneColor=texture2D(stone,q+pos.zx*.024).rgb;
     float grit=texture2D(stone,q*3.6+pos.zy*.04).g;
     float growth=noise3(q*.66);
@@ -440,18 +440,19 @@ export function makeReef(scene) {
 // the open swimming lanes. Its corals share geometry with the tunnel.
 export function galleryReef(scene, { templates, mats, solid }) {
   const sand = new Shape();
-  sand.grid(48, 24, (u, v) => {
+  // The same sand profile supports the debris scattered around the bow.
+  function bed(x, z) {
+    const bank = Math.exp(-(((x + 0.31 * Math.sin(z * 1.55)) / 3.83) ** 2 + ((z + 20.3) / 3.34) ** 2));
+    const y = -0.32 + 1.28 * bank + 0.095 * Math.sin(x * 0.79 + z * 0.43) + 0.07 * Math.cos(z * 1.35);
+    return { bank, y };
+  }
+  sand.grid(112, 72, (u, v) => {
     const x = (u - 0.5) * 106,
-      z = lounge.glass - 0.01 - v * 32;
-    sand.point(
-      V(x, -0.32 + 0.095 * Math.sin(x * 0.79 + z * 0.43) + 0.07 * Math.cos(z * 1.35), z),
-      color(0xd1d9ce, 0.68 + 0.14 * Math.cos(x + z)),
-      u,
-      v,
-      1,
-    );
+      z = lounge.glass - 0.01 - v * 50;
+    const { bank, y } = bed(x, z);
+    sand.point(V(x, y, z), color(0xd1d9ce, 0.68 + 0.14 * Math.cos(x + z) + 1.1 * bank), u, v, 1);
   });
-  sand.mesh(mats, scene);
+  sand.mesh(mats, scene).name = 'Lounge sand';
   const rocks = new Shape(),
     proto = new T.Object3D(),
     plants = templates.map(() => []);
@@ -464,8 +465,9 @@ export function galleryReef(scene, { templates, mats, solid }) {
   }
   for (let x = -22; x <= 22; x += 1.8) {
     const y = 2.1 + 1.17 * Math.sin(0.41 * x) + rng(0.75, 2.2);
-    boulder(rocks, V(x, -0.45, rng(-25, -22)), 3.5, y, 3.5);
-    boulder(rocks, V(x, 0, rng(-21, -18.7)), 2.4, rng(0.54, 1.55) * (Math.abs(x) < 4 ? 0.36 : 1), 2.1);
+    const edge = clamp((Math.abs(x) - 3.5) / 4.7);
+    boulder(rocks, V(x, -0.62, rng(-25, -22)), 3.5, 0.43 + edge * y, 3.5);
+    boulder(rocks, V(x, 0, rng(-21, -18.7)), 2.4, rng(0.54, 1.55) * (0.09 + 0.91 * edge), 2.1);
   }
   // Low foreground colonies frame the schools without obstructing the view.
   for (let j = -13; j <= 13; j++) {
@@ -515,7 +517,25 @@ export function galleryReef(scene, { templates, mats, solid }) {
   }
   cliffWall(scene, mats, place);
   const wreck = shipwreck(scene, place);
-  rocks.mesh(solid, scene);
+  // A ledge on the left braces the leaning hull just forward of the breach.
+  boulder(rocks, V(-6.55, -0.17, -24.88), 3.31, 5.91, 2.41, 18);
+  boulder(rocks, V(-5.25, -0.32, -22.38), 2.08, 3.87, 2.31, 15);
+  boulder(rocks, V(6.65, -0.12, -24.4), 2.53, 4.71, 2.33, 16);
+  boulder(rocks, V(5.75, -0.3, -22.38), 1.92, 2.94, 2.11, 14);
+  place(7, -5.43, 3.37, -21.63, 1.4);
+  place(6, -5.21, 2.62, -21.13, 1.35);
+  place(0, -4.42, 2.94, -21.74, 1.49);
+  place(10, 4.76, 1.73, -21.47, 1.68);
+  place(7, 5.72, 2.42, -21.54, 1.3);
+  for (let i = 0; i < 42; i++) {
+    const x = (i % 2 ? 1 : -1) * rng(1.46, 4.44);
+    const z = rng(-20.74, -17.6);
+    const r = rng(0.08, 0.39);
+    const { y } = bed(x, z);
+    boulder(rocks, V(x, y - 0.035, z), r, r * 0.61, r * 0.82, 7);
+    if (i % 9 === 0) place(10, x, y - 0.08, z, rng(0.58, 0.96));
+  }
+  rocks.mesh(solid, scene).name = 'Lounge rocks';
   plants.forEach((list, i) => {
     if (!list.length) return;
     const mesh = new T.InstancedMesh(templates[i], mats, list.length);
