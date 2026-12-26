@@ -516,17 +516,17 @@ export function galleryReef(scene, { templates, mats, solid }) {
     }
   }
   cliffWall(scene, mats, place);
-  const wreck = shipwreck(scene, place);
+  const wreck = shipwreck(scene);
   // A ledge on the left braces the leaning hull just forward of the breach.
-  boulder(rocks, V(-6.55, -0.17, -24.88), 3.31, 5.91, 2.41, 18);
-  boulder(rocks, V(-5.25, -0.32, -22.38), 2.08, 3.87, 2.31, 15);
-  boulder(rocks, V(6.65, -0.12, -24.4), 2.53, 4.71, 2.33, 16);
-  boulder(rocks, V(5.75, -0.3, -22.38), 1.92, 2.94, 2.11, 14);
-  place(7, -5.43, 3.37, -21.63, 1.4);
-  place(6, -5.21, 2.62, -21.13, 1.35);
-  place(0, -4.42, 2.94, -21.74, 1.49);
-  place(10, 4.76, 1.73, -21.47, 1.68);
-  place(7, 5.72, 2.42, -21.54, 1.3);
+  boulder(rocks, V(-7.14, -0.17, -25.86), 3.31, 5.91, 2.41, 18);
+  boulder(rocks, V(-6.53, -0.32, -22.38), 2.08, 3.87, 2.31, 15);
+  boulder(rocks, V(8.41, -0.12, -24.4), 2.53, 4.71, 2.33, 16);
+  boulder(rocks, V(7.75, -0.3, -22.38), 1.92, 2.94, 2.11, 14);
+  place(7, -6.71, 3.37, -21.63, 1.4);
+  place(6, -6.49, 2.62, -21.13, 1.35);
+  place(0, -5.7, 2.94, -21.74, 1.49);
+  place(10, 6.76, 1.73, -21.47, 1.68);
+  place(7, 7.72, 2.42, -21.54, 1.3);
   for (let i = 0; i < 42; i++) {
     const x = (i % 2 ? 1 : -1) * rng(1.46, 4.44);
     const z = rng(-20.74, -17.6);

@@ -14,17 +14,20 @@ function rockNoise(u, v) {
 }
 function ridge(s) {
   const peak = (x, w) => Math.exp(-(((s - x) / w) ** 2));
-  return Math.max(
-    3.65,
-    10.6 +
-      4.8 * peak(-13, 6) +
-      6.3 * peak(11, 7) -
-      6.7 * peak(-2.3, 6.6) -
-      4.4 * peak(29, 6.3) +
-      2.3 * Math.sin(s * 0.23) +
-      3.4 * rockNoise(s * 0.27, 3) +
-      1.22 * rockNoise(s * 0.76, 87) +
-      0.44 * rockNoise(s * 2.5, 18),
+  return (
+    0.6 *
+    Math.max(
+      3.65,
+      10.6 +
+        4.8 * peak(-13, 6) +
+        6.3 * peak(11, 7) -
+        6.7 * peak(-2.3, 6.6) -
+        4.4 * peak(29, 6.3) +
+        2.3 * Math.sin(s * 0.23) +
+        3.4 * rockNoise(s * 0.27, 3) +
+        1.22 * rockNoise(s * 0.76, 87) +
+        0.44 * rockNoise(s * 2.5, 18),
+    )
   );
 }
 function pointOnWall(s, y, height) {
@@ -34,10 +37,13 @@ function pointOnWall(s, y, height) {
   const x = Math.min(26, Math.abs(s)) + 12 * Math.sin(angle);
   // Extend the existing cleft behind the two peaks all the way past
   // the stern. Leave room for fish below the rocky overhangs.
-  const edge = Math.abs(s + 0.36) + 0.26 * rockNoise(s * 0.72, y * 0.49);
-  const rim = clamp((edge - 4.85 - 0.52 * clamp(3.8 - y)) / 2.85);
-  const recess = 24 * (1 - rim * rim * (3 - 2 * rim));
-  const z = -14 - 12 * Math.cos(angle) + Math.max(0, bend - 6 * Math.PI) - recess;
+  const edge = Math.abs(s + 1.22) + 0.26 * rockNoise(s * 0.72, y * 0.49);
+  const rim = clamp((edge - 7.36 - 0.72 * clamp(6.0 - y)) / 2.85);
+  const recess = 27 * (1 - rim * rim * (3 - 2 * rim));
+  // Bring the flanking peaks level with the bow, so their apparent heights
+  // from the sofa match their proportions on the sand.
+  const shoulder = clamp((Math.abs(s) - 7.5) / 3) * clamp((23 - Math.abs(s)) / 6);
+  const z = -14 - 12 * Math.cos(angle) + Math.max(0, bend - 6 * Math.PI) - recess + 6.75 * shoulder;
   // Sloping beds with narrow eroded seams and taller fractured buttresses.
   const a = s + 0.16 * y + 0.52 * rockNoise(s * 0.86, y * 0.32);
   const b = y + s * 0.075 + 0.27 * Math.sin(s * 0.67) + 0.22 * rockNoise(s * 0.51, y * 0.79);
@@ -82,7 +88,7 @@ export function cliffWall(scene, material, place) {
   for (let i = 0; i < 50; i++) {
     const s = random(-73, 73),
       height = ridge(s);
-    const y = random(2.5, height - 0.9);
+    const y = random(1.5, height - 0.6);
     const { pt } = pointOnWall(s, y, height);
     const angle = Math.min(Math.PI / 2, Math.max(0, Math.abs(s) - 26) / 12);
     pt.x -= 0.33 * Math.sign(s) * Math.sin(angle);

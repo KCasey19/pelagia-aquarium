@@ -2,7 +2,7 @@ import * as T from 'three';
 import { generator, makeOcean } from './world.js';
 import { galleryReef } from './reef.js';
 import { interior } from './interior.js';
-import { wreckPose } from './shipwreck.js';
+import { wreckPose, timberHeight } from './shipwreck.js';
 
 // The front pane is at z = -5.5. School formations follow wide, shallow
 // ellipses parallel to the glass, with a little independent drift.
@@ -29,7 +29,7 @@ function galleryAnimals(scene, { geometries, materials }) {
   pod(0, 7.8, 1, 0.35, 7.8, -10.8, 11.7, 1.33, 0.06, -0.96);
   pod(2, 4.45, 1, 1.35, 4.84, -10.34, 7.32, 1.69, -0.104, 1.15);
   pod(1, 3.62, 1, -1.7, 3.42, -9.84, 6.91, 1.45, -0.143, -0.72);
-  pod(1, 3.74, 1, 0.9, 9.45, -16.51, 11.73, 0.76, -0.088, -1.58);
+  pod(1, 3.74, 1, 0.9, 9.45, -13.7, 11.73, 0.76, -0.088, -1.58);
   pod(2, 4.5, 1, -4, 5.87, -10.53, 10.14, 0.91, 0.082, -0.53);
   pod(3, 0.49, 11, -1.95, 2.35, -7.57, 3.08, 0.86, 0.19, -1.63, 1.45);
   pod(4, 0.57, 5, 1.04, 1.95, -7.65, 3.39, 0.82, -0.235, 1.32, 0.98);
@@ -42,9 +42,9 @@ function galleryAnimals(scene, { geometries, materials }) {
   pod(6, 0.48, 7, -4.73, 3.41, -9.18, 2.49, 0.83, -0.187, -0.91, 1.22);
   // The expanded viewing wall has open water above the original reef
   // and long swimming lanes beyond each end of the central exhibit.
-  pod(2, 5.1, 1, -2, 10.6, -11.12, 12, 2.11, -0.075, 0.99);
+  pod(2, 5.1, 1, -2, 10.6, -10.01, 12, 1.31, -0.075, 0.99);
   pod(7, 0.42, 38, -0.2, 7.38, -12.5, 9, 1.11, 0.115, 0.3, 2.29);
-  pod(1, 4.75, 1, 1.3, 13.33, -14, 12, 3.4, 0.078, -0.62);
+  pod(1, 4.75, 1, 1.3, 13.33, -12.42, 12, 1.86, 0.078, -0.62);
   pod(7, 0.52, 48, 0.8, 12.67, -10.53, 8.32, 0.92, 0.124, 0.68, 2.43);
   for (const side of [-1, 1]) {
     pod(2, 5.6, 1, 16.4 * side, 6.4, -12, 5.48, 2.16, 0.092 * side, side * 0.75);
@@ -65,7 +65,7 @@ function galleryAnimals(scene, { geometries, materials }) {
   pod(1, 5.35, 1, -3.25, 44.5, -12.25, 14.62, 2.42, 0.069, -0.61);
   pod(7, 0.83, 45, 0.2, 49.3, -10.35, 15.6, 1.42, -0.095, 0.24, 4.16);
   // Yellow tangs pass through the breach and turn on either side of the wreck.
-  const swimmers = pod(3, 0.33, 8, 0.56, 1.36, 0.03, 0.74, 3.72, 0.24, 0.46, 0.19, wreckPose);
+  const swimmers = pod(3, 0.28, 8, 0.56, timberHeight(1.36), 0.03, 0.74, 3.83, 0.19, 0.46, 0.19, wreckPose);
   swimmers.name = 'Wreck swimmers';
   function update(t) {
     for (const { kind, mesh, members, x, y, z, w, depth, speed, phase, frame } of pods) {

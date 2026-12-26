@@ -5,39 +5,47 @@ import { wildlife } from '../src/life.js';
 import { makeReef } from '../src/reef.js';
 import { createGallery } from '../src/gallery.js';
 import { lounge, loungeEntry, loungeLens, seatedEye } from '../src/lounge-layout.js';
-import { wreckPose } from '../src/shipwreck.js';
+import { wreckPose, timberHeight } from '../src/shipwreck.js';
 
 const tunnel = new Scene();
 const terrain = makeReef(tunnel);
 const { scene, wreck, fish } = createGallery(wildlife(tunnel), terrain);
 scene.updateMatrixWorld(true);
 const bounds = new Box3().setFromObject(wreck);
-const worldPoint = (x, y, z) => V(x, y, z).applyMatrix4(wreckPose);
+const worldPoint = (x, y, z) => V(x, timberHeight(y), z).applyMatrix4(wreckPose);
 const bow = worldPoint(6.8, 3.55, 0);
 const keel = V(1, 0, 0).transformDirection(wreckPose);
 const mast = V(0, 1, 0).transformDirection(wreckPose);
 assert(
-  Math.abs(keel.x) < 1e-6 && keel.z > 0.99 && keel.y < 0,
-  'Bow must face the sofa and dip toward the sand',
+  Math.abs(Math.atan2(keel.x, keel.z) - Math.PI / 18) < 1e-6,
+  'Ten degrees counterclockwise from the original heading',
 );
-assert(Math.abs(bow.x) < 0.5 && mast.x < -0.08 && mast.x > -0.24, 'Centered bow with a slight list to port');
-assert(bounds.max.z < lounge.glass - 9 && bounds.min.z < -39 && bounds.max.y > 17);
+assert(keel.y < 0 && mast.x < -0.08 && mast.x > -0.24, 'Raked stem with a slight list to port');
+assert(bounds.max.z < lounge.glass - 8 && bounds.min.z < -43 && bounds.max.y > 20);
 
 // Check the footprint against the actual rock faces and sand, independent
 // of the camera framing. The ledge touches the port side, just below the rail.
 const rock = scene.getObjectByName('Lounge rocks');
 const cliff = scene.getObjectByName('Reef escarpment');
 const sand = scene.getObjectByName('Lounge sand');
-const walls = [-1, 1].map(
-  (side) => new Raycaster(V(0, 7, -30), V(side, 0, 0)).intersectObject(cliff)[0].distance,
-);
-const span = bounds.getSize(V()).x / (walls[0] + walls[1]);
-assert(span > 0.89 && span < 1.1, 'Yards must span the cleft between the two pinnacles');
-const port = new Raycaster(V(0, 2.8, -25), V(-1, 0, 0));
+// Measure the two actual peaks and the planked bow, excluding the mast,
+// rail and buried timber. Heights are in metres above the tank floor.
+const peaks = [0, 0];
+const vertices = cliff.geometry.attributes.position;
+for (let i = 0; i < vertices.count; i++) {
+  const x = vertices.getX(i);
+  if (Math.abs(x) > lounge.halfWidth) continue;
+  const side = x < 0 ? 0 : 1;
+  peaks[side] = Math.max(peaks[side], vertices.getY(i));
+}
+assert(Math.abs(peaks[0] / 17.544 - 0.6) < 0.005 && Math.abs(peaks[1] / 21.292 - 0.6) < 0.005);
+const [bed] = new Raycaster(bow, V(0, -1, 0)).intersectObject(sand);
+assert(Math.abs(bed.distance / Math.max(...peaks) - 0.7) < 0.005);
+const port = new Raycaster(V(0, 2.8, -26), V(-1, 0, 0));
 const clearance = port.intersectObject(rock)[0].distance - port.intersectObject(wreck)[0].distance;
 assert(Math.abs(clearance) < 0.5, 'Hull lost contact with the left ledge');
 // Sample the raked stem first, then the sand directly above that point.
-const stem = new Raycaster(V(0.35, 0.35, -17), V(0, 0, -1), 0, 6).intersectObject(wreck)[0].point;
+const stem = new Raycaster(V(1.5, 0.15, -16), V(0, 0, -1), 0, 8).intersectObject(wreck)[0].point;
 const bank = new Raycaster(V(stem.x, 4, stem.z), V(0, -1, 0)).intersectObject(sand)[0].point;
 assert(bank.y > stem.y && bank.y < bow.y, 'Bow must be partly buried in the sandbank');
 assert.equal(tunnel.getObjectByName(wreck.name), undefined);
@@ -50,7 +58,7 @@ assert.equal(plume.material.uniforms.time, shared.time);
 assert.equal(wreck.material.uniforms.time, shared.time);
 
 const forward = V(0, 0, -1).transformDirection(wreckPose);
-const ray = new Raycaster(worldPoint(0.56, 1.35, 4), forward, 0, 12);
+const ray = new Raycaster(worldPoint(0.56, 1.35, 4), forward, 0, 15);
 assert.equal(ray.intersectObject(wreck).length, 0, 'Blocked opening');
 for (const x of [-3, 4]) {
   ray.set(worldPoint(x, 1.35, 4), forward);
@@ -80,16 +88,16 @@ assert.equal(school.userData.species, 3);
 const paths = Array.from({ length: school.count }, () => ({ front: false, inside: false, back: false }));
 const inverse = wreckPose.clone().invert();
 const matrix = new Matrix4();
-for (let frame = 0; frame <= 112; frame++) {
+for (let frame = 0; frame <= 140; frame++) {
   fish.update(frame * 0.25);
   for (let i = 0; i < paths.length; i++) {
     school.getMatrixAt(i, matrix);
     const path = paths[i],
       p = V().setFromMatrixPosition(matrix);
     const local = p.clone().applyMatrix4(inverse);
-    if (local.z > 3.15) path.front = true;
+    if (local.z > 3.55) path.front = true;
     if (Math.abs(local.z) < 0.25) path.inside = true;
-    if (local.z < -3.15) path.back = true;
+    if (local.z < -3.55) path.back = true;
     if (path.prev && Math.abs(local.z) > 2) {
       ray.set(path.prev, p.clone().sub(path.prev).normalize());
       ray.far = path.prev.distanceTo(p);
@@ -100,7 +108,7 @@ for (let frame = 0; frame <= 112; frame++) {
 }
 assert(paths.every(({ front, inside, back }) => front && inside && back));
 console.log(
-  'Bow toward sofa, cliff clearance, sandbank, visible masts, open hull and',
+  'Bow turn, peak and hull heights, cliff clearance, sandbank, visible masts, open hull and',
   paths.length,
   'complete swim paths passed',
 );

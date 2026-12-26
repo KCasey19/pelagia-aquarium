@@ -1,6 +1,7 @@
 import { passage } from './passage.js';
 import {
   join,
+  bottom,
   heading,
   top,
   end,
@@ -90,6 +91,17 @@ function moveTo(zone) {
     look = -Math.PI / 2;
     pitch = 0;
   }
+}
+// Only the initial visit starts on the landing. Zone shortcuts retain
+// their normal viewpoints, including the centered view in Ocean Lounge.
+function startAtDoor() {
+  moveTo(3);
+  roomPos.set(-lounge.halfWidth - bottom + 0.06, loungeEntry.y, doorZ + 0.68);
+  // Aim through the opening toward the aquarium. Walking straight clears
+  // the jamb and takes the visitor into the room.
+  look = Math.PI / 2 - 0.5;
+  pitch = 0.065;
+  fieldOfView();
 }
 function toggleSeat() {
   if (!inLounge || slide || distanceFromDoor(roomPos) > -0.43) return seated;
@@ -346,7 +358,7 @@ async function setup() {
   gallery = createGallery(animals, terrain);
   bridge = passage(scene, gallery.scene);
   ui = controls(canvas, moveTo, pick, toggleSeat);
-  moveTo(0);
+  startAtDoor();
   update(0);
   draw();
   document.body.classList.add('ready');
