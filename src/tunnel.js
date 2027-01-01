@@ -30,7 +30,7 @@ export function makeTunnel(scene) {
    c+=tint*vec3(.36,.24,.16)*pow(sat(1.-abs(l+.21)),18.);
    if(id>1.5)c=tint;
    c=mix(c,hue(vec3(.045,.31,.48)),smoothstep(4.,38.,d)*.86);
-   gl_FragColor=vec4(c,1.);
+   gl_FragColor=vec4(exhibitLight(c),1.);
  }`,
   );
   let floor = shader(
@@ -63,7 +63,7 @@ export function makeTunnel(scene) {
    col+=vec3(.23,.41,.47)*pow(sat(1.-abs(2.1-x)*2.),4.)*glimmer*.25;
    col=mix(col,vec3(.015,.118,.17),smoothstep(2.54,2.58,x)*.7);
    col=mix(col,vec3(.07,.35,.49),smoothstep(9.,36.,d)*.8);
-   gl_FragColor=vec4(hue(col),1.);
+   gl_FragColor=vec4(exhibitLight(hue(col)),1.);
  }`,
   );
   let glass = shader(
@@ -86,7 +86,7 @@ export function makeTunnel(scene) {
    line+=.054*exp(-strip*91.)+.055*exp(-strip*18.);
    float ring=abs(fract((st.x-2.45)/6.+.5)-.5)*6.;
    float opacity=.01+.086*pow(f,4.)+.24*exp(-22.*distFromArch)+shine*.6+line+.095*exp(-ring*86.);
-   gl_FragColor=vec4(col,opacity);
+   gl_FragColor=vec4(exhibitLight(col),opacity);
  }`,
     { transparent: true, depthWrite: false, side: T.FrontSide },
   );

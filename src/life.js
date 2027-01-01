@@ -295,6 +295,80 @@ function manta() {
   m.tube([V(-0.16, -0.003, -0.07), V(-0.174, -0.003, 0), V(-0.16, -0.003, 0.07)], 0.007, 0x0e1822, 8, 2);
   return m.geometry();
 }
+function tuna() {
+  const m = new Shape(),
+    blue = 0x295277,
+    gold = 0xffcd50;
+  body(
+    m,
+    [
+      [-0.5, 0, 0.003, 0.004],
+      [-0.437, 0.005, 0.053, 0.042],
+      [-0.32, 0.006, 0.098, 0.072],
+      [-0.16, 0.003, 0.121, 0.091],
+      [0, 0, 0.098, 0.068],
+      [0.18, 0, 0.046, 0.033],
+      [0.31, 0, 0.018, 0.015],
+      [0.38, 0, 0.012, 0.009],
+    ],
+    0xe0edf6,
+    22,
+  );
+  fin(
+    m,
+    [
+      [-0.22, 0.11, 0, -0.15, 0.114, 0],
+      [-0.16, 0.19, 0, -0.04, 0.1, 0],
+    ],
+    blue,
+  );
+  for (const s of [-1, 1]) {
+    eye(m, -0.399, 0.013, 0.055, 0.016, s);
+    fin(
+      m,
+      [
+        [-0.296, 0.002, 0.073 * s, -0.24, -0.03, 0.08 * s],
+        [-0.168, -0.008, 0.127 * s, -0.139, -0.05, 0.131 * s],
+        [0.033, -0.048, 0.194 * s, 0.033, -0.049, 0.194 * s],
+      ],
+      blue,
+    );
+    // Swept second dorsal and anal fins, finlets and a narrow crescent tail.
+    fin(
+      m,
+      [
+        [0.01, 0.092 * s, 0, 0.133, 0.057 * s, 0],
+        [0.175, 0.149 * s, 0, 0.175, 0.149 * s, 0],
+      ],
+      gold,
+    );
+    for (let i = 0; i < 6; i++) {
+      const x = 0.155 + 0.03 * i,
+        y = s * (0.051 - 0.007 * i);
+      fin(
+        m,
+        [
+          [x, y, 0, x + 0.027, y - 0.007 * s, 0],
+          [x + 0.027, y + 0.018 * s, 0, x + 0.027, y + 0.018 * s, 0],
+        ],
+        gold,
+        1,
+        2,
+      );
+    }
+    fin(
+      m,
+      [
+        [0.34, 0, 0, 0.418, 0, 0],
+        [0.372, 0.057 * s, 0, 0.422, 0.057 * s, 0],
+        [0.426, 0.114 * s, 0, 0.454, 0.114 * s, 0],
+        [0.5, 0.171 * s, 0, 0.5, 0.171 * s, 0],
+      ],
+      blue,
+    );
+  }
+  return m.geometry();
+}
 function tropical(species) {
   let m = new Shape(),
     idol = species === 4,
@@ -390,6 +464,7 @@ void main(){
  local=p;tint=color;id=kind;st=uv;
  float speed=species<2.?(species==0.?1.23:2.19):4.7;
  float amt=species<2.?.158:.203;
+ if(species==8.){speed=3.3;amt=.112;}
  float ph=phase+time*speed-5.2*p.x;
  if(species==2.){
    float a=time*1.45+phase-abs(p.z)*3.6-1.6*p.x;
@@ -456,6 +531,11 @@ void main(){
        c*=1.-.51*spots(vec2(x,z)*39.)*(1.-smoothstep(.06,.154,z))*smoothstep(-.02,.04,x);
      }else c*=1.+(1.-smoothstep(.04,.18,z))*.28;
    }else{
+     if(species==8.&&id<.5){
+       float line=y-.012*cos(6.*x);
+       c=mix(c,vec3(.05,.18,.35),smoothstep(-.011,.054,line));
+       c=mix(c,vec3(.98,.79,.38),.7*(1.-smoothstep(.001,.006,abs(line)))*smoothstep(-.36,-.25,x));
+     }
      if(species==4.){
        float f=x+.24*y*y-.24*y;
        if(abs(f+.295)<.072||abs(f-.002)<.096||x>.301)c=vec3(.044,.066,.104);
@@ -492,9 +572,14 @@ export function wildlife(scene) {
     shark(false),
     manta(),
     ...Array.from({ length: 5 }, (_, i) => tropical(i + 3)),
+    tuna(),
   ];
   const materials = geometries.map((_, i) =>
-    shader({ ...shared, species: { value: i }, phase: { value: rng() * 6 } }, animalVert, animalFrag),
+    shader(
+      { ...shared, species: { value: i }, phase: { value: i === 8 ? 2.4 : rng() * 6 } },
+      animalVert,
+      animalFrag,
+    ),
   );
   const near = [],
     herds = [],

@@ -12,12 +12,14 @@ const mime = {
   '.svg': 'image/svg+xml',
   '.zip': 'application/zip',
   '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
 };
 http
   .createServer(async (req, res) => {
     try {
       const { pathname } = new URL(req.url, 'http://localhost');
-      const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+      const file = resolve(root, '.' + (pathname.endsWith('/') ? pathname + 'index.html' : pathname));
       if (!file.startsWith(root + '/')) throw Error();
       const data = await readFile(file);
       res.writeHead(200, {

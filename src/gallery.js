@@ -23,6 +23,14 @@ function galleryAnimals(scene, { geometries, materials }) {
       scale: i ? size * rng(0.72, 1.12) : size,
       wave: rng(0, 6.28),
     }));
+    // Stagger the large tuna vertically so they have room to bank at each turn.
+    if (kind === 8) {
+      members.forEach((a, i) => {
+        a.offset = (i - (count - 1) / 2) * 1.25;
+        a.level = (i % 2 ? 0.52 : -0.52) + 0.19 * a.offset;
+        a.lag = a.offset * -0.45;
+      });
+    }
     pods.push({ kind, mesh, members, x, y, z, w, depth, speed, phase, frame });
     return mesh;
   }
@@ -67,9 +75,16 @@ function galleryAnimals(scene, { geometries, materials }) {
   // Yellow tangs pass through the breach and turn on either side of the wreck.
   const swimmers = pod(3, 0.28, 8, 0.56, timberHeight(1.36), 0.03, 0.74, 3.83, 0.19, 0.46, 0.19, wreckPose);
   swimmers.name = 'Wreck swimmers';
+  // Two shoals over the rock peaks, with slower rays and tuna in separate lanes.
+  pod(7, 0.64, 40, -12.6, 13.9, -16.6, 4.7, 1.12, 0.155, -0.34, 2.65);
+  pod(7, 0.62, 40, 12.2, 14.7, -15.95, 4.5, 1.06, -0.143, 0.62, 2.45);
+  pod(2, 5.35, 1, -12, 15.55, -14.45, 6.1, 1.08, 0.111, 0.25);
+  pod(2, 5.1, 1, 12.65, 16.8, -16.45, 6.2, 1.17, -0.105, -0.3);
+  pod(8, 2.28, 4, -12.25, 16.5, -19.8, 7.55, 1.2, 0.18, -0.97, 2.18);
+  pod(8, 2.4, 3, 11.75, 15.1, -19.65, 7.65, 1.15, -0.191, 0.56, 2.2);
   function update(t) {
     for (const { kind, mesh, members, x, y, z, w, depth, speed, phase, frame } of pods) {
-      const big = kind <= 2;
+      const big = kind <= 2 || kind === 8;
       // Give the higher schools space to arc over and under the rays.
       const lift = 0.21 + Math.max(0, y - 15) * (big ? 0.045 : 0.118);
       for (let i = 0; i < members.length; i++) {

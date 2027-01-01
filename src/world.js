@@ -225,6 +225,13 @@ vec3 beams(vec3 d,float depth){
  float fade=smoothstep(-.41,.5,d.y)*(1.-smoothstep(.68,1.,d.y));
  return vec3(.19,.79,1.)*(.255*ray+.080*ray2)*fade*sat(depth*.10);
 }
+// Lift the three tunnel zones, rolling off highlights before they clip.
+vec3 exhibitLight(vec3 col){
+ if(gallery>.5)return col;
+ vec3 raised=col*1.4;
+ vec3 excess=max(raised-.82,0.);
+ return min(raised,vec3(.82))+excess/(1.+excess/.18);
+}
 vec3 underwater(vec3 col,vec3 p,float dist){
  vec3 dir=normalize(p-cameraPosition);
  // Only the portion of the sight line beyond the glass absorbs light.
@@ -236,7 +243,7 @@ vec3 underwater(vec3 col,vec3 p,float dist){
  vec3 trans=exp(-absorb*through);
  vec3 fog=haze(dir)*(.63+.37*smoothstep(2.,22.,through));
  vec3 tint=mix(vec3(.89,.955,1.),vec3(1.),gallery);
- return mix(fog,col*tint,trans)+beams(dir,through);
+ return exhibitLight(mix(fog,col*tint,trans)+beams(dir,through));
 }
 `;
 export function makeOcean(scene, gallery = false) {
@@ -259,7 +266,7 @@ export function makeOcean(scene, gallery = false) {
       col*=1.-.65*smoothstep(.88,.998,dir.y);
       col=mix(col,vec3(.006,.008,.012),fade);
    }
-   gl_FragColor=vec4(col,1.);
+   gl_FragColor=vec4(exhibitLight(col),1.);
  }`,
       { depthWrite: false, side: T.BackSide },
     ),
