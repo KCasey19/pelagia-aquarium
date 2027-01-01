@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pelagia · Lounge sounds</title>
+    <link rel="icon" href="../mark.svg" />
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(../manrope.woff2);
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Cormorant;
+        src: url(../serif.woff2);
+        font-weight: 600;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at top left, #0d4360, transparent 65%), #041727;
+        color: #f6ffff;
+        font:
+          500 16px/1.5 Manrope,
+          Arial,
+          sans-serif;
+        --aqua: #a3f7ea;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+      }
+      main {
+        width: min(1150px, 91vw);
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 6%;
+        align-items: center;
+        padding: 48px 0;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      header a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font:
+          600 34px Cormorant,
+          Georgia,
+          serif;
+      }
+      header img {
+        width: 43px;
+      }
+      h1 {
+        font:
+          600 clamp(41px, 4.5vw, 70px) / 1.05 Cormorant,
+          Georgia,
+          serif;
+        letter-spacing: -0.025em;
+        margin: 0.55em 0 0.24em;
+        text-wrap: balance;
+      }
+      p {
+        color: #c5dce8;
+        margin: 0 0 24px;
+        max-width: 44ch;
+        font-size: 15px;
+      }
+      .view {
+        width: 100%;
+        display: block;
+        border-radius: 16px;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        border: 1px solid #caffff30;
+      }
+      section {
+        border-top: 1px solid #ffffff30;
+      }
+      article {
+        display: flex;
+        position: relative;
+        align-items: center;
+        border-bottom: 1px solid #ffffff30;
+        padding: 2px 0;
+        gap: 8px;
+      }
+      button {
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        flex: 1;
+        min-width: 0;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        display: flex;
+        align-items: center;
+        gap: clamp(10px, 1.4vw, 21px);
+        padding: 17px 5px;
+        text-align: left;
+      }
+      button:hover,
+      button[aria-pressed='true'] {
+        color: var(--aqua);
+      }
+      b {
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        color: var(--aqua);
+      }
+      i {
+        flex: none;
+        width: 41px;
+        height: 41px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #91ede77d;
+        border-radius: 50%;
+        color: var(--aqua);
+      }
+      i:after {
+        content: '';
+        border-left: 11px solid;
+        border-block: 7px solid transparent;
+        margin-left: 3px;
+      }
+      button:hover i,
+      button[aria-pressed='true'] i {
+        background: var(--aqua);
+        color: #032038;
+      }
+      button[aria-pressed='true'] i:after {
+        width: 5px;
+        height: 14px;
+        margin: 0;
+        border: solid;
+        border-width: 0 4px;
+      }
+      span {
+        font-weight: 700;
+      }
+      small {
+        display: block;
+        color: #b4ccd9;
+        font-weight: 500;
+        font-size: 13px;
+        margin-top: 3px;
+      }
+      aside {
+        display: flex;
+        gap: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #c1dbe7;
+      }
+      aside a {
+        padding: 13px 0;
+      }
+      article:after {
+        content: '';
+        height: 2px;
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: var(--progress, 0%);
+        background: var(--aqua);
+      }
+      output {
+        display: block;
+        font-size: 14px;
+        color: #ffd6b8;
+      }
+      @media (max-width: 850px) {
+        main {
+          display: block;
+          width: min(90vw, 570px);
+          padding: 26px 0;
+        }
+        .view {
+          display: none;
+        }
+        header a {
+          font-size: 26px;
+        }
+        header img {
+          width: 33px;
+        }
+        button {
+          padding: 14px 0;
+          font-size: 15px;
+        }
+        aside {
+          gap: 0;
+          flex-direction: column;
+        }
+        aside a {
+          padding: 7px;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        p {
+          font-size: 14px;
+        }
+        i {
+          width: 36px;
+          height: 36px;
+        }
+        small {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="../"><img src="../mark.svg" alt="" />Pelagia</a>
+        <h1></h1>
+        <p></p>
+        <img class="view" src="lounge.png" alt="" />
+      </header>
+      <div>
+        <section></section>
+        <output role="alert"></output>
+      </div>
+    </main>
+    <audio preload="none"></audio>
+    <script>
+      const copy = {
+        en: [
+          'Lounge sounds',
+          'Tap a track to hear 15 seconds. Previews leave the aquarium sound unchanged.',
+          'Playback failed. Try the WAV link.',
+          'Realistic aquarium|Circulating water and soft bubbles',
+          'Deep ocean|Slow, muffled currents',
+          'Luxury lounge|Quiet room with a gentle hum',
+          'Underwater bubbles|A steady stream of bubbles',
+          'Peaceful aquarium|Trickling water and mellow chords',
+          'Giant aquarium|Low rumble of distant filters',
+          'Public aquarium|Footsteps and distant voices',
+        ],
+        'zh-Hant': [
+          '休憩廳音效',
+          '點選試聽 15 秒。試聽不會更改水族館的音效。',
+          '無法播放，請試用 WAV 連結。',
+          '真實水族館|循環水流與輕柔氣泡聲',
+          '深海|緩慢低沉的洋流聲',
+          '豪華休憩廳|安靜空間中隱約的運轉聲',
+          '水下氣泡|綿延不斷的氣泡聲',
+          '寧靜水族館|潺潺流水與柔和的和弦',
+          '巨型水族館|遠處低沉的過濾系統聲',
+          '公共水族館|腳步聲與遠處的人聲',
+        ],
+        'zh-Hans': [
+          '休息厅音效',
+          '点击试听 15 秒。试听不会更改水族馆的音效。',
+          '无法播放，请尝试 WAV 链接。',
+          '真实水族馆|循环水流与轻柔气泡声',
+          '深海|缓慢低沉的洋流声',
+          '豪华休息厅|安静空间中隐约的运转声',
+          '水下气泡|绵延不断的气泡声',
+          '宁静水族馆|潺潺流水与柔和的和弦',
+          '巨型水族馆|远处低沉的过滤系统声',
+          '公共水族馆|脚步声与远处的人声',
+        ],
+        ja: [
+          'ラウンジの音',
+          'タップすると15秒間試聴できます。水族館の音は変わりません。',
+          '再生できません。WAV リンクをお試しください。',
+          'リアルな水族館|循環する水と小さな泡',
+          '深海|ゆったりとした低い潮の音',
+          '高級ラウンジ|静かな空間に響く機械の音',
+          '水中の泡|絶え間なく湧き上がる泡',
+          '静かな水族館|水のせせらぎと穏やかな和音',
+          '巨大水槽|遠くに響くろ過装置の低音',
+          '街の水族館|足音と遠くの話し声',
+        ],
+        ko: [
+          '라운지 소리',
+          '누르면 15초 동안 미리 들을 수 있어요. 수족관 소리는 바뀌지 않아요.',
+          '재생할 수 없습니다. WAV 링크를 이용해 주세요.',
+          '사실적인 수족관|순환하는 물과 잔잔한 기포 소리',
+          '심해|느리고 먹먹한 해류 소리',
+          '고급 라운지|조용한 실내의 은은한 기계음',
+          '물속 기포|끊임없이 올라오는 공기 방울',
+          '평화로운 수족관|흐르는 물과 부드러운 화음',
+          '대형 수족관|멀리서 들리는 낮은 여과기 소리',
+          '공공 수족관|발소리와 멀리서 들리는 대화',
+        ],
+        es: [
+          'Sonidos del salón',
+          'Toca una pista para escuchar 15 segundos sin cambiar el sonido del acuario.',
+          'No se pudo reproducir. Prueba el enlace WAV.',
+          'Acuario realista|Agua en circulación y burbujas suaves',
+          'Océano profundo|Corrientes lentas y amortiguadas',
+          'Salón de lujo|Un leve zumbido en una sala silenciosa',
+          'Burbujas bajo el agua|Un flujo continuo de burbujas',
+          'Acuario tranquilo|Agua que fluye y acordes suaves',
+          'Acuario gigante|Rumor grave de filtros lejanos',
+          'Acuario público|Pasos y voces lejanas',
+        ],
+        fr: [
+          'Sons du salon',
+          'Touchez une piste pour écouter 15 secondes sans modifier le son de l’aquarium.',
+          'Lecture impossible. Essayez le lien WAV.',
+          'Aquarium réaliste|Eau en circulation et bulles légères',
+          'Océan profond|Courants lents et assourdis',
+          'Salon de luxe|Léger ronronnement dans une pièce calme',
+          'Bulles sous l’eau|Un flot continu de bulles',
+          'Aquarium paisible|Eau qui ruisselle et accords doux',
+          'Aquarium géant|Grondement sourd des filtres au loin',
+          'Aquarium public|Bruits de pas et voix au loin',
+        ],
+      };
+      let lang;
+      try {
+        lang = localStorage.getItem('pelagia.language');
+      } catch {}
+      if (!Object.hasOwn(copy, lang)) {
+        const tag = navigator.language;
+        lang = tag.startsWith('zh')
+          ? /Hant|TW|MO|HK/i.test(tag)
+            ? 'zh-Hant'
+            : 'zh-Hans'
+          : tag.split('-')[0];
+        if (!Object.hasOwn(copy, lang)) lang = 'en';
+      }
+      document.documentElement.lang = lang;
+      const [title, hint, error, ...tracks] = copy[lang];
+      document.title = 'Pelagia · ' + title;
+      const get = (tag) => document.querySelector(tag);
+      get('h1').textContent = title;
+      get('p').textContent = hint;
+      const player = get('audio');
+      let selected = null;
+      function refresh() {
+        if (!selected) return;
+        selected.setAttribute('aria-pressed', String(!player.paused));
+        selected.parentElement.style.setProperty(
+          '--progress',
+          player.ended ? '0%' : (player.currentTime / 15) * 100 + '%',
+        );
+      }
+      for (const event of ['playing', 'pause', 'ended', 'timeupdate'])
+        player.addEventListener(event, refresh);
+      tracks.forEach((line, index) => {
+        const letter = 'ABCDEFG'[index];
+        const [name, detail] = line.split('|');
+        const row = document.createElement('article');
+        row.innerHTML =
+          '<button aria-pressed="false"><b>' +
+          letter +
+          '</b><i aria-hidden="true"></i><span>' +
+          name +
+          '<small>' +
+          detail +
+          '</small></span></button><aside></aside>';
+        const btn = row.firstChild;
+        for (const format of ['wav', 'mp3']) {
+          const link = document.createElement('a');
+          link.href = letter + '.' + format;
+          link.download = 'Pelagia-' + letter + '.' + format;
+          link.textContent = format.toUpperCase();
+          link.setAttribute('aria-label', letter + ' ' + name + ' ' + format);
+          row.lastChild.append(link);
+        }
+        btn.onclick = async () => {
+          get('output').textContent = '';
+          if (selected === btn && !player.paused) {
+            player.pause();
+            return;
+          }
+          if (selected !== btn) {
+            player.pause();
+            if (selected) {
+              selected.setAttribute('aria-pressed', 'false');
+              selected.parentElement.style.removeProperty('--progress');
+            }
+            selected = btn;
+            player.src = letter + '.mp3';
+          }
+          try {
+            await player.play();
+          } catch (e) {
+            if (selected === btn && e.name !== 'AbortError') get('output').textContent = error;
+          }
+          refresh();
+        };
+        get('section').append(row);
+      });
+      window.addEventListener('pagehide', () => player.pause());
+    </script>
+  </body>
+</html>
